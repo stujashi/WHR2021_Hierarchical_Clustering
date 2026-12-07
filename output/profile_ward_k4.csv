@@ -1,0 +1,5 @@
+cluster, Ladder score, Logged GDP per capita, Social support, Healthy life expectancy, Freedom to make life choices, Generosity, Perceptions of corruption, count
+      1,       4.4152,                7.9149,         0.6747,                 56.1733,                       0.7217, 0.0457    ,                    0.7589,    40
+      2,       7.2725,               10.9903,         0.9357,                 73.2569,                       0.9162, 0.067     ,                    0.3222,    15
+      3,       4.7771,                9.4394,         0.7784,                 64.3103,                       0.6797, -0.1582   ,                    0.804 ,    18
+      4,       5.9567,                9.9216,         0.8731,                 68.1652,                       0.8302, -0.0295   ,                    0.7728,    76

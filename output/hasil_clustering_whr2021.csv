@@ -1,0 +1,150 @@
+Country name,Regional indicator,single_k3,single_k4,complete_k3,complete_k4,average_k3,average_k4,centroid_k3,centroid_k4,ward_k3,ward_k4
+Finland,Western Europe,1,1,1,1,1,1,1,1,2,2
+Denmark,Western Europe,1,1,1,1,1,1,1,1,2,2
+Switzerland,Western Europe,1,1,1,1,1,1,1,1,2,2
+Iceland,Western Europe,1,1,1,1,1,1,1,1,3,4
+Netherlands,Western Europe,1,1,1,1,1,1,1,1,2,2
+Norway,Western Europe,1,1,1,1,1,1,1,1,2,2
+Sweden,Western Europe,1,1,1,1,1,1,1,1,2,2
+Luxembourg,Western Europe,1,1,1,1,1,1,1,1,2,2
+New Zealand,North America and ANZ,1,1,1,1,1,1,1,1,2,2
+Austria,Western Europe,1,1,1,1,1,1,1,1,2,2
+Australia,North America and ANZ,1,1,1,1,1,1,1,1,2,2
+Israel,Middle East and North Africa,1,1,1,1,1,1,1,2,3,4
+Germany,Western Europe,1,1,1,1,1,1,1,1,2,2
+Canada,North America and ANZ,1,1,1,1,1,1,1,1,2,2
+Ireland,Western Europe,1,1,1,1,1,1,1,1,2,2
+Costa Rica,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+United Kingdom,Western Europe,1,1,1,1,1,1,1,1,2,2
+Czech Republic,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+United States,North America and ANZ,1,1,1,1,1,1,1,1,3,4
+Belgium,Western Europe,1,1,1,2,1,1,1,2,3,4
+France,Western Europe,1,1,1,2,1,1,1,2,3,4
+Bahrain,Middle East and North Africa,1,1,1,1,1,1,1,1,3,4
+Malta,Western Europe,1,1,1,1,1,1,1,1,3,4
+Taiwan Province of China,East Asia,1,1,1,2,1,1,1,2,3,4
+United Arab Emirates,Middle East and North Africa,1,1,1,1,1,1,1,1,3,4
+Saudi Arabia,Middle East and North Africa,1,1,1,2,1,1,1,2,3,4
+Spain,Western Europe,1,1,1,2,1,1,1,2,3,4
+Italy,Western Europe,1,1,1,2,1,1,1,2,3,4
+Slovenia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Guatemala,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Uruguay,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Singapore,Southeast Asia,1,1,1,1,1,1,1,1,2,2
+Kosovo,Central and Eastern Europe,1,1,2,3,1,1,1,2,3,4
+Slovakia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Brazil,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Mexico,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Jamaica,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Lithuania,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Cyprus,Western Europe,1,1,1,2,1,1,1,2,3,4
+Estonia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Panama,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Uzbekistan,Commonwealth of Independent States,1,2,2,3,1,1,1,2,3,4
+Chile,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Poland,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Kazakhstan,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Romania,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Kuwait,Middle East and North Africa,1,1,1,2,1,1,1,2,3,4
+Serbia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+El Salvador,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Mauritius,Sub-Saharan Africa,1,1,1,2,1,1,1,2,3,4
+Latvia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Colombia,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Hungary,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Thailand,Southeast Asia,1,1,2,3,1,1,1,2,3,4
+Nicaragua,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Japan,East Asia,1,1,1,2,1,1,1,2,3,4
+Argentina,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Portugal,Western Europe,1,1,1,2,1,1,1,2,3,4
+Honduras,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Croatia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Philippines,Southeast Asia,1,1,1,2,1,1,1,2,3,4
+South Korea,East Asia,1,1,1,2,1,1,1,2,3,4
+Peru,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Bosnia and Herzegovina,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Moldova,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Ecuador,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Kyrgyzstan,Commonwealth of Independent States,1,1,2,3,1,1,1,2,3,4
+Greece,Western Europe,1,1,1,2,1,2,1,2,3,3
+Bolivia,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Mongolia,East Asia,1,1,1,2,1,1,1,2,3,4
+Paraguay,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+Montenegro,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Dominican Republic,Latin America and Caribbean,1,1,1,2,1,1,1,2,3,4
+North Cyprus,Western Europe,1,1,1,2,1,1,1,2,3,4
+Belarus,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,3
+Russia,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Hong Kong S.A.R. of China,East Asia,1,1,1,2,1,1,1,1,3,4
+Tajikistan,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Vietnam,Southeast Asia,1,1,1,2,1,1,1,2,3,4
+Libya,Middle East and North Africa,1,1,1,2,1,1,1,2,3,4
+Malaysia,Southeast Asia,1,1,1,2,1,1,1,2,3,4
+Indonesia,Southeast Asia,1,1,2,3,1,2,1,2,3,4
+Congo (Brazzaville),Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+China,East Asia,1,1,1,2,1,1,1,2,3,4
+Ivory Coast,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Armenia,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Nepal,South Asia,1,1,2,3,1,1,1,2,1,1
+Bulgaria,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Maldives,South Asia,1,1,1,2,1,1,1,2,3,4
+Azerbaijan,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Cameroon,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Senegal,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Albania,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,3
+North Macedonia,Central and Eastern Europe,1,1,1,2,1,1,1,2,3,4
+Ghana,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Niger,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Turkmenistan,Commonwealth of Independent States,1,1,2,3,1,1,1,2,3,4
+Gambia,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Benin,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Laos,Southeast Asia,1,1,2,3,1,2,1,2,1,1
+Bangladesh,South Asia,1,1,2,3,1,2,1,2,1,1
+Guinea,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+South Africa,Sub-Saharan Africa,1,1,1,2,1,2,1,2,3,3
+Turkey,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Pakistan,South Asia,1,1,2,3,1,2,1,2,1,1
+Morocco,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Venezuela,Latin America and Caribbean,1,1,1,2,1,2,1,2,3,3
+Georgia,Commonwealth of Independent States,1,1,1,2,1,2,1,2,3,3
+Algeria,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Ukraine,Commonwealth of Independent States,1,1,1,2,1,1,1,2,3,4
+Iraq,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Gabon,Sub-Saharan Africa,1,1,1,2,1,2,1,2,3,3
+Burkina Faso,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Cambodia,Southeast Asia,1,1,2,3,1,2,1,2,1,1
+Mozambique,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Nigeria,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Mali,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Iran,Middle East and North Africa,1,1,1,2,1,2,1,2,3,4
+Uganda,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Liberia,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Kenya,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Tunisia,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Lebanon,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Namibia,Sub-Saharan Africa,1,1,1,2,1,2,1,2,3,3
+Palestinian Territories,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Myanmar,Southeast Asia,1,1,2,3,1,2,1,2,3,4
+Jordan,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Chad,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Sri Lanka,South Asia,1,1,1,2,1,1,1,2,3,4
+Swaziland,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Comoros,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Egypt,Middle East and North Africa,1,1,1,2,1,2,1,2,3,3
+Ethiopia,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Mauritania,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Madagascar,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Togo,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Zambia,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Sierra Leone,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+India,South Asia,1,1,2,3,1,2,1,2,1,1
+Burundi,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Yemen,Middle East and North Africa,1,1,2,3,1,2,1,2,1,1
+Tanzania,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Haiti,Latin America and Caribbean,1,1,2,3,1,2,1,2,1,1
+Malawi,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Lesotho,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Botswana,Sub-Saharan Africa,1,1,1,2,1,2,1,2,3,3
+Rwanda,Sub-Saharan Africa,2,3,2,3,2,3,2,3,1,1
+Zimbabwe,Sub-Saharan Africa,1,1,2,3,1,2,1,2,1,1
+Afghanistan,South Asia,3,4,3,4,3,4,3,4,1,1

@@ -1,0 +1,27 @@
+<class 'pandas.DataFrame'>
+RangeIndex: 149 entries, 0 to 148
+Data columns (total 20 columns):
+ #   Column                                      Non-Null Count  Dtype  
+---  ------                                      --------------  -----  
+ 0   Country name                                149 non-null    str    
+ 1   Regional indicator                          149 non-null    str    
+ 2   Ladder score                                149 non-null    float64
+ 3   Standard error of ladder score              149 non-null    float64
+ 4   upperwhisker                                149 non-null    float64
+ 5   lowerwhisker                                149 non-null    float64
+ 6   Logged GDP per capita                       149 non-null    float64
+ 7   Social support                              149 non-null    float64
+ 8   Healthy life expectancy                     149 non-null    float64
+ 9   Freedom to make life choices                149 non-null    float64
+ 10  Generosity                                  149 non-null    float64
+ 11  Perceptions of corruption                   149 non-null    float64
+ 12  Ladder score in Dystopia                    149 non-null    float64
+ 13  Explained by: Log GDP per capita            149 non-null    float64
+ 14  Explained by: Social support                149 non-null    float64
+ 15  Explained by: Healthy life expectancy       149 non-null    float64
+ 16  Explained by: Freedom to make life choices  149 non-null    float64
+ 17  Explained by: Generosity                    149 non-null    float64
+ 18  Explained by: Perceptions of corruption     149 non-null    float64
+ 19  Dystopia + residual                         149 non-null    float64
+dtypes: float64(18), str(2)
+memory usage: 23.4 KB

@@ -1,0 +1,805 @@
+"""
+Mesin komputasi nyata (pandas, NumPy, SciPy, scikit-learn) untuk aplikasi
+presentasi interaktif Pengaruh Metode Linkage pada Agglomerative Hierarchical
+Clustering (Dataset World Happiness Report 2021).
+
+Seluruh angka dihasilkan langsung dari dataset asli:
+../output-stage/01_data_mentah/world_happiness_report_2021_raw.csv
+dengan RANDOM_STATE = 42, konsisten dengan analisis_linkage_whr2021.py.
+"""
+
+from __future__ import annotations
+
+import inspect
+import io
+import time
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from scipy.cluster.hierarchy import (
+    cophenet,
+    dendrogram,
+    fcluster,
+    is_monotonic,
+    linkage,
+)
+from scipy.spatial.distance import pdist
+from sklearn.decomposition import PCA
+from sklearn.metrics import davies_bouldin_score, silhouette_score
+from sklearn.preprocessing import StandardScaler
+
+RANDOM_STATE = 42
+np.random.seed(RANDOM_STATE)
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_CSV_PATH = (
+    BASE_DIR.parent
+    / "output-stage"
+    / "01_data_mentah"
+    / "world_happiness_report_2021_raw.csv"
+)
+
+FEATURES = [
+    "Ladder score",
+    "Logged GDP per capita",
+    "Social support",
+    "Healthy life expectancy",
+    "Freedom to make life choices",
+    "Generosity",
+    "Perceptions of corruption",
+]
+
+ID_COLUMNS = ["Country name", "Regional indicator"]
+
+EXCLUDED_COLUMNS = [
+    {
+        "name": "Standard error of ladder score",
+        "category": "Ketidakpastian survei",
+        "reason": "Ukuran ketidakpastian survei (standard error), bukan indikator substantif negara.",
+    },
+    {
+        "name": "upperwhisker",
+        "category": "Ketidakpastian survei",
+        "reason": "Batas atas interval kepercayaan Ladder score.",
+    },
+    {
+        "name": "lowerwhisker",
+        "category": "Ketidakpastian survei",
+        "reason": "Batas bawah interval kepercayaan Ladder score.",
+    },
+    {
+        "name": "Ladder score in Dystopia",
+        "category": "Konstan (tanpa variasi)",
+        "reason": "Bernilai konstan 2.4303 di seluruh 149 negara (std = 0).",
+    },
+    {
+        "name": "Explained by: Log GDP per capita",
+        "category": "Dekomposisi linear",
+        "reason": "Pecahan linear Ladder score; dibuang untuk mencegah double counting & multikolinearitas.",
+    },
+    {
+        "name": "Explained by: Social support",
+        "category": "Dekomposisi linear",
+        "reason": "Pecahan linear Ladder score; dibuang untuk mencegah double counting & multikolinearitas.",
+    },
+    {
+        "name": "Explained by: Healthy life expectancy",
+        "category": "Dekomposisi linear",
+        "reason": "Pecahan linear Ladder score; dibuang untuk mencegah double counting & multikolinearitas.",
+    },
+    {
+        "name": "Explained by: Freedom to make life choices",
+        "category": "Dekomposisi linear",
+        "reason": "Pecahan linear Ladder score; dibuang untuk mencegah double counting & multikolinearitas.",
+    },
+    {
+        "name": "Explained by: Generosity",
+        "category": "Dekomposisi linear",
+        "reason": "Pecahan linear Ladder score; dibuang untuk mencegah double counting & multikolinearitas.",
+    },
+    {
+        "name": "Explained by: Perceptions of corruption",
+        "category": "Dekomposisi linear",
+        "reason": "Pecahan linear Ladder score; dibuang untuk mencegah double counting & multikolinearitas.",
+    },
+    {
+        "name": "Dystopia + residual",
+        "category": "Dekomposisi linear",
+        "reason": "Komponen residual dari dekomposisi linear Ladder score.",
+    },
+]
+
+LINKAGE_METHODS = ["single", "complete", "average", "centroid", "ward"]
+K_RANGE = [2, 3, 4, 5, 6]
+HIGHLIGHT_COUNTRIES = ["Indonesia", "Afghanistan", "Rwanda", "Singapore", "Finland"]
+CLUSTER_PALETTE = ["#2563EB", "#16A34A", "#F59E0B", "#DC2626", "#9333EA", "#0891B2"]
+
+
+# =============================================================================
+# FUNGSI KOMPUTASI NYATA (Source code-nya dikirim langsung ke UI via inspect)
+# =============================================================================
+
+
+def check_quality(df: pd.DataFrame) -> dict[str, int]:
+    """Tahap 1: Cek missing value, duplikat baris, dan duplikat nama negara."""
+    return {
+        "n_rows": int(df.shape[0]),
+        "n_cols": int(df.shape[1]),
+        "missing_total": int(df.isna().sum().sum()),
+        "dup_rows": int(df.duplicated().sum()),
+        "dup_countries": int(df["Country name"].duplicated().sum()),
+    }
+
+
+def select_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Tahap 2: Pilih 7 fitur numerik substantif (keluarkan 11 kolom redundan)."""
+    return df[FEATURES].copy()
+
+
+def standardize_features(df_feat: pd.DataFrame) -> np.ndarray:
+    """Tahap 3: Standarisasi z-score (mean = 0, std = 1) dengan StandardScaler."""
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(df_feat)
+    return X_scaled
+
+
+def detect_outliers(df: pd.DataFrame, X_scaled: np.ndarray) -> pd.DataFrame:
+    """Tahap 4: Deteksi negara outlier (|z| > 2.5) — ditandai, tidak dihapus."""
+    z_df = pd.DataFrame(X_scaled, columns=FEATURES)
+    z_df["Country name"] = df["Country name"].values
+    z_df["Regional indicator"] = df["Regional indicator"].values
+    z_df["l2_norm"] = np.linalg.norm(X_scaled, axis=1)
+    mask = (z_df[FEATURES].abs() > 2.5).any(axis=1)
+    return z_df[mask].sort_values("l2_norm", ascending=False).reset_index(drop=True)
+
+
+def compute_linkage_model(X_scaled: np.ndarray, method: str, k: int = 4) -> dict[str, Any]:
+    """Jalankan Agglomerative Hierarchical Clustering (Euclidean) & evaluasi."""
+    dist_vec = pdist(X_scaled, metric="euclidean")
+    Z = linkage(X_scaled, method=method, metric="euclidean")
+    coph_corr, _ = cophenet(Z, dist_vec)
+    mono = bool(is_monotonic(Z))
+    inversions = np.where(np.diff(Z[:, 2]) < 0)[0]
+    labels = fcluster(Z, t=k, criterion="maxclust")
+    sil = float(silhouette_score(X_scaled, labels, metric="euclidean"))
+    dbi = float(davies_bouldin_score(X_scaled, labels))
+    return {
+        "Z": Z,
+        "cophenetic_corr": float(coph_corr),
+        "is_monotonic": mono,
+        "inversion_steps": [int(i) for i in inversions],
+        "labels": labels,
+        "silhouette": sil,
+        "davies_bouldin": dbi,
+    }
+
+
+def compute_pca_projection(X_scaled: np.ndarray) -> dict[str, Any]:
+    """Proyeksi PCA 2D (RANDOM_STATE = 42) untuk visualisasi ruang fitur."""
+    pca = PCA(n_components=2, random_state=RANDOM_STATE)
+    coords = pca.fit_transform(X_scaled)
+    return {
+        "coords": coords,
+        "explained_variance_ratio": pca.explained_variance_ratio_,
+        "components": pca.components_,
+    }
+
+
+# =============================================================================
+# ENGINE BUILDER & SERIALIZER UNTUK API FLASK
+# =============================================================================
+
+
+class WHRAnalysisEngine:
+    """Memuat data asli WHR 2021 dan menyajikan seluruh komputasi nyata."""
+
+    def __init__(self, csv_path: Path = DATA_CSV_PATH) -> None:
+        if not csv_path.exists():
+            raise FileNotFoundError(f"Dataset tidak ditemukan: {csv_path}")
+        self.csv_path = csv_path
+        self.df = pd.read_csv(csv_path)
+        self.countries = self.df["Country name"].tolist()
+        self.regions = self.df["Regional indicator"].tolist()
+        self.indo_idx = int(self.df[self.df["Country name"] == "Indonesia"].index[0])
+        self.sea_countries = self.df[
+            self.df["Regional indicator"] == "Southeast Asia"
+        ]["Country name"].tolist()
+
+        # Jalankan pipeline nyata saat inisialisasi
+        self.quality = check_quality(self.df)
+        self.df_feat = select_features(self.df)
+        self.X_scaled = standardize_features(self.df_feat)
+        self.outliers_df = detect_outliers(self.df, self.X_scaled)
+        self.pca_raw = compute_pca_projection(self.X_scaled)
+
+        # Precompute 5 metode linkage untuk k = 2..6
+        self.linkage_payloads: dict[str, dict[str, Any]] = {}
+        for m in LINKAGE_METHODS:
+            self.linkage_payloads[m] = self._build_linkage_payload(m)
+
+    def _build_linkage_payload(self, method: str) -> dict[str, Any]:
+        """Bangun struktur dendrogram SVG-ready + metrik k = 2..6 untuk satu metode."""
+        base = compute_linkage_model(self.X_scaled, method=method, k=4)
+        Z = base["Z"]
+        n = len(self.countries)
+
+        # Urutan daun (leaves) persis mengikuti scipy dendrogram
+        ddata = dendrogram(Z, no_plot=True)
+        leaf_order = [int(i) for i in ddata["leaves"]]
+        leaf_pos = {orig_idx: pos for pos, orig_idx in enumerate(leaf_order)}
+
+        # Hitung koordinat setiap node (0..n-1 adalah daun, n..2n-2 adalah hasil merge)
+        node_x: list[float] = [0.0] * (2 * n - 1)
+        node_y: list[float] = [0.0] * (2 * n - 1)
+        node_leaves: list[list[int]] = [[] for _ in range(2 * n - 1)]
+
+        for orig_idx in range(n):
+            node_x[orig_idx] = float(leaf_pos[orig_idx])
+            node_y[orig_idx] = 0.0
+            node_leaves[orig_idx] = [orig_idx]
+
+        # Precompute fcluster untuk k = 2..6
+        cuts: dict[str, dict[str, Any]] = {}
+        labels_by_k: dict[int, np.ndarray] = {}
+        for k in K_RANGE:
+            res_k = compute_linkage_model(self.X_scaled, method=method, k=k)
+            labs = res_k["labels"]
+            labels_by_k[k] = labs
+
+            vc = pd.Series(labs).value_counts().sort_index()
+            sizes_dict = {f"C{int(cid)}": int(cnt) for cid, cnt in vc.items()}
+            sizes_str = ", ".join(f"C{int(cid)}:{int(cnt)}" for cid, cnt in vc.items())
+            n_singletons = int((vc == 1).sum())
+
+            # Cut height di antara merge ke-(n-k) dan ke-(n-k+1)
+            cut_height = float((Z[-k, 2] + Z[-(k - 1), 2]) / 2.0)
+
+            indo_cid = int(labs[self.indo_idx])
+            indo_mask = labs == indo_cid
+            indo_members = self.df.loc[indo_mask, "Country name"].tolist()
+            indo_sea = [c for c in self.sea_countries if c in indo_members]
+            indo_mean_ladder = float(self.df.loc[indo_mask, "Ladder score"].mean())
+
+            # Daftar singleton (untuk tooltip/catatan kritis)
+            singletons = [
+                {
+                    "cluster": f"C{int(cid)}",
+                    "country": self.df.loc[labs == cid, "Country name"].iloc[0],
+                }
+                for cid, cnt in vc.items()
+                if cnt == 1
+            ]
+
+            cuts[str(k)] = {
+                "k": k,
+                "cut_height": round(cut_height, 6),
+                "silhouette": round(res_k["silhouette"], 6),
+                "davies_bouldin": round(res_k["davies_bouldin"], 6),
+                "n_singletons": n_singletons,
+                "singletons": singletons,
+                "max_cluster_size": int(vc.max()),
+                "min_cluster_size": int(vc.min()),
+                "cluster_sizes": sizes_dict,
+                "cluster_sizes_str": sizes_str,
+                "labels": [int(x) for x in labs],
+                "indonesia": {
+                    "cluster": f"C{indo_cid}",
+                    "cluster_id": indo_cid,
+                    "cluster_size": len(indo_members),
+                    "cluster_mean_ladder": round(indo_mean_ladder, 4),
+                    "sea_countries": indo_sea,
+                    "n_sea": len(indo_sea),
+                },
+            }
+
+        # Bangun daftar 148 langkah merge (0..147)
+        merges: list[dict[str, Any]] = []
+        diffs = np.diff(Z[:, 2])
+        inv_set = set(base["inversion_steps"])
+
+        for step in range(n - 1):
+            left = int(Z[step, 0])
+            right = int(Z[step, 1])
+            height = float(Z[step, 2])
+            count = int(Z[step, 3])
+            nid = n + step
+
+            xl, xr = node_x[left], node_x[right]
+            yl, yr = node_y[left], node_y[right]
+            xm = (xl + xr) / 2.0
+
+            node_x[nid] = xm
+            node_y[nid] = height
+            members_idx = node_leaves[left] + node_leaves[right]
+            node_leaves[nid] = members_idx
+
+            # Deteksi inversi geometris (cabang turun) maupun inversi langkah Z
+            branch_inversion = (height < yl) or (height < yr)
+            step_inversion = (step - 1) in inv_set
+            delta = float(diffs[step - 1]) if step > 0 else 0.0
+
+            # Warna cluster node untuk tiap k (jika semua daun di bawahnya satu cluster)
+            cluster_by_k: dict[str, int] = {}
+            for k in K_RANGE:
+                labs_k = labels_by_k[k]
+                cset = {int(labs_k[idx]) for idx in members_idx}
+                cluster_by_k[str(k)] = next(iter(cset)) if len(cset) == 1 else 0
+
+            member_names = [self.countries[idx] for idx in members_idx]
+            sample_names = member_names[:6]
+            if "Indonesia" in member_names and "Indonesia" not in sample_names:
+                sample_names = ["Indonesia"] + sample_names[:5]
+
+            merges.append(
+                {
+                    "step": step + 1,
+                    "node_id": nid,
+                    "left": left,
+                    "right": right,
+                    "x_left": round(xl, 4),
+                    "x_right": round(xr, 4),
+                    "y_left": round(yl, 6),
+                    "y_right": round(yr, 6),
+                    "x": round(xm, 4),
+                    "y": round(height, 6),
+                    "size": count,
+                    "branch_inversion": bool(branch_inversion),
+                    "step_inversion": bool(step_inversion),
+                    "delta": round(delta, 6),
+                    "includes_indonesia": "Indonesia" in member_names,
+                    "sample_members": sample_names,
+                    "cluster_by_k": cluster_by_k,
+                }
+            )
+
+        leaf_labels = [
+            {
+                "pos": pos,
+                "orig_idx": orig_idx,
+                "country": self.countries[orig_idx],
+                "region": self.regions[orig_idx],
+            }
+            for pos, orig_idx in enumerate(leaf_order)
+        ]
+
+        return {
+            "method": method,
+            "cophenetic_corr": round(base["cophenetic_corr"], 6),
+            "is_monotonic": base["is_monotonic"],
+            "n_inversions": len(base["inversion_steps"]),
+            "max_height": round(float(Z[:, 2].max()), 6),
+            "leaves": leaf_labels,
+            "merges": merges,
+            "cuts": cuts,
+        }
+
+    def get_source_code_blocks(self) -> dict[str, Any]:
+        """Ambil kode sumber Python nyata langsung dari modul ini via inspect."""
+        prep_blocks = [
+            {
+                "id": "check_quality",
+                "title": "1. Cek Missing Value & Duplikat",
+                "code": inspect.getsource(check_quality),
+            },
+            {
+                "id": "select_features",
+                "title": "2. Seleksi 7 Fitur Numerik",
+                "code": inspect.getsource(select_features),
+            },
+            {
+                "id": "standardize_features",
+                "title": "3. Standarisasi StandardScaler",
+                "code": inspect.getsource(standardize_features),
+            },
+            {
+                "id": "detect_outliers",
+                "title": "4. Deteksi 15 Outlier (|z| > 2.5)",
+                "code": inspect.getsource(detect_outliers),
+            },
+        ]
+
+        linkage_code = inspect.getsource(compute_linkage_model)
+        pca_code = inspect.getsource(compute_pca_projection)
+        return {
+            "preprocessing": prep_blocks,
+            "linkage": linkage_code,
+            "pca": pca_code,
+        }
+
+    def run_preprocessing_live(self) -> dict[str, Any]:
+        """Jalankan ulang 4 tahap preprocessing secara nyata & ukur durasi eksekusi."""
+        t0 = time.perf_counter()
+        q = check_quality(self.df)
+        t1 = time.perf_counter()
+        df_f = select_features(self.df)
+        t2 = time.perf_counter()
+        X_s = standardize_features(df_f)
+        t3 = time.perf_counter()
+        out_df = detect_outliers(self.df, X_s)
+        t4 = time.perf_counter()
+
+        return {
+            "status": "ok",
+            "total_ms": round((t4 - t0) * 1000, 2),
+            "stages": [
+                {
+                    "id": "check_quality",
+                    "duration_ms": round((t1 - t0) * 1000, 2),
+                    "summary": (
+                        f"{q['n_rows']} baris × {q['n_cols']} kolom | "
+                        f"missing={q['missing_total']} | duplikat={q['dup_rows']}"
+                    ),
+                },
+                {
+                    "id": "select_features",
+                    "duration_ms": round((t2 - t1) * 1000, 2),
+                    "summary": f"Matriks terpilih: {df_f.shape[0]} × {df_f.shape[1]} (11 kolom dibuang)",
+                },
+                {
+                    "id": "standardize_features",
+                    "duration_ms": round((t3 - t2) * 1000, 2),
+                    "summary": (
+                        f"StandardScaler selesai: mean={X_s.mean():.4f}, "
+                        f"std={X_s.std():.4f}"
+                    ),
+                },
+                {
+                    "id": "detect_outliers",
+                    "duration_ms": round((t4 - t3) * 1000, 2),
+                    "summary": f"{len(out_df)} negara outlier (|z| > 2.5) terdeteksi & dipertahankan",
+                },
+            ],
+            "code_blocks": self.get_source_code_blocks()["preprocessing"],
+        }
+
+    def run_linkage_live(self, method: str, k: int) -> dict[str, Any]:
+        """Jalankan ulang komputasi linkage & fcluster secara nyata untuk tombol Run."""
+        if method not in LINKAGE_METHODS:
+            raise ValueError(f"Metode tidak valid: {method}")
+        if k not in K_RANGE:
+            raise ValueError(f"Nilai k harus di antara 2–6, diterima: {k}")
+
+        t0 = time.perf_counter()
+        res = compute_linkage_model(self.X_scaled, method=method, k=k)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000, 2)
+
+        payload = self.linkage_payloads[method]
+        cut = payload["cuts"][str(k)]
+
+        return {
+            "status": "ok",
+            "method": method,
+            "k": k,
+            "duration_ms": elapsed_ms,
+            "cophenetic_corr": round(res["cophenetic_corr"], 6),
+            "is_monotonic": res["is_monotonic"],
+            "n_inversions": len(res["inversion_steps"]),
+            "silhouette": round(res["silhouette"], 6),
+            "davies_bouldin": round(res["davies_bouldin"], 6),
+            "cluster_sizes_str": cut["cluster_sizes_str"],
+            "n_singletons": cut["n_singletons"],
+            "indonesia": cut["indonesia"],
+            "code": self.get_source_code_blocks()["linkage"],
+        }
+
+    def build_bootstrap_payload(self) -> dict[str, Any]:
+        """Susun seluruh payload JSON untuk 7 slide presentasi."""
+        # 1. Data Mentah (df.info, df.describe, 149 rows)
+        buf = io.StringIO()
+        self.df.info(buf=buf)
+        info_text = buf.getvalue()
+
+        desc_df = self.df[FEATURES].describe().T
+        describe_rows = []
+        for feat, row in desc_df.iterrows():
+            describe_rows.append(
+                {
+                    "feature": feat,
+                    "count": int(row["count"]),
+                    "mean": round(float(row["mean"]), 4),
+                    "std": round(float(row["std"]), 4),
+                    "min": round(float(row["min"]), 4),
+                    "q25": round(float(row["25%"]), 4),
+                    "median": round(float(row["50%"]), 4),
+                    "q75": round(float(row["75%"]), 4),
+                    "max": round(float(row["max"]), 4),
+                }
+            )
+
+        raw_rows = []
+        for idx, row in self.df.iterrows():
+            raw_rows.append(
+                {
+                    "rank": int(idx) + 1,
+                    "country": row["Country name"],
+                    "region": row["Regional indicator"],
+                    "ladder": round(float(row["Ladder score"]), 4),
+                    "gdp": round(float(row["Logged GDP per capita"]), 4),
+                    "social": round(float(row["Social support"]), 4),
+                    "life": round(float(row["Healthy life expectancy"]), 3),
+                    "freedom": round(float(row["Freedom to make life choices"]), 4),
+                    "generosity": round(float(row["Generosity"]), 4),
+                    "corruption": round(float(row["Perceptions of corruption"]), 4),
+                    "is_indonesia": row["Country name"] == "Indonesia",
+                    "is_sea": row["Regional indicator"] == "Southeast Asia",
+                }
+            )
+
+        # 2. Preprocessing: before/after StandardScaler + 15 outliers
+        scaler_compare = []
+        for j, feat in enumerate(FEATURES):
+            raw_col = self.df[feat].values
+            scaled_col = self.X_scaled[:, j]
+            scaler_compare.append(
+                {
+                    "feature": feat,
+                    "raw_mean": round(float(raw_col.mean()), 4),
+                    "raw_std": round(float(raw_col.std(ddof=1)), 4),
+                    "raw_min": round(float(raw_col.min()), 4),
+                    "raw_max": round(float(raw_col.max()), 4),
+                    "scaled_mean": round(float(scaled_col.mean()), 4),
+                    "scaled_std": round(float(scaled_col.std(ddof=0)), 4),
+                    "scaled_min": round(float(scaled_col.min()), 3),
+                    "scaled_max": round(float(scaled_col.max()), 3),
+                }
+            )
+
+        outliers_rows = []
+        for _, row in self.outliers_df.iterrows():
+            extremes = [
+                {"feature": f, "z": round(float(row[f]), 2)}
+                for f in FEATURES
+                if abs(float(row[f])) > 2.5
+            ]
+            outliers_rows.append(
+                {
+                    "country": row["Country name"],
+                    "region": row["Regional indicator"],
+                    "l2_norm": round(float(row["l2_norm"]), 2),
+                    "extremes": extremes,
+                    "is_indonesia": row["Country name"] == "Indonesia",
+                }
+            )
+
+        # 3. Evaluasi ringkas untuk k = 3 dan k = 4
+        eval_rows = []
+        for m in LINKAGE_METHODS:
+            p = self.linkage_payloads[m]
+            for k in [3, 4]:
+                c = p["cuts"][str(k)]
+                eval_rows.append(
+                    {
+                        "method": m,
+                        "k": k,
+                        "cophenetic_corr": p["cophenetic_corr"],
+                        "is_monotonic": p["is_monotonic"],
+                        "n_inversions": p["n_inversions"],
+                        "silhouette": c["silhouette"],
+                        "davies_bouldin": c["davies_bouldin"],
+                        "n_singletons": c["n_singletons"],
+                        "singletons": c["singletons"],
+                        "max_cluster_size": c["max_cluster_size"],
+                        "min_cluster_size": c["min_cluster_size"],
+                        "cluster_sizes_str": c["cluster_sizes_str"],
+                        "cluster_sizes": c["cluster_sizes"],
+                        "indonesia": c["indonesia"],
+                    }
+                )
+
+        # 4. PCA 2D & Profil Ward k=4
+        coords = self.pca_raw["coords"]
+        var_exp = self.pca_raw["explained_variance_ratio"] * 100.0
+        comps = self.pca_raw["components"]
+
+        pca_points = []
+        for i in range(len(self.countries)):
+            clusters_k4 = {
+                m: int(self.linkage_payloads[m]["cuts"]["4"]["labels"][i])
+                for m in LINKAGE_METHODS
+            }
+            clusters_k3 = {
+                m: int(self.linkage_payloads[m]["cuts"]["3"]["labels"][i])
+                for m in LINKAGE_METHODS
+            }
+            pca_points.append(
+                {
+                    "idx": i,
+                    "country": self.countries[i],
+                    "region": self.regions[i],
+                    "pc1": round(float(coords[i, 0]), 4),
+                    "pc2": round(float(coords[i, 1]), 4),
+                    "ladder": round(float(self.df.loc[i, "Ladder score"]), 4),
+                    "gdp": round(float(self.df.loc[i, "Logged GDP per capita"]), 4),
+                    "generosity": round(float(self.df.loc[i, "Generosity"]), 4),
+                    "corruption": round(float(self.df.loc[i, "Perceptions of corruption"]), 4),
+                    "is_highlight": self.countries[i] in HIGHLIGHT_COUNTRIES,
+                    "is_indonesia": self.countries[i] == "Indonesia",
+                    "is_sea": self.regions[i] == "Southeast Asia",
+                    "clusters_k4": clusters_k4,
+                    "clusters_k3": clusters_k3,
+                }
+            )
+
+        short_labels = {
+            "Ladder score": "Ladder score",
+            "Logged GDP per capita": "Log GDP",
+            "Social support": "Social support",
+            "Healthy life expectancy": "Life Expectancy",
+            "Freedom to make life choices": "Freedom",
+            "Generosity": "Generosity",
+            "Perceptions of corruption": "Corruption",
+        }
+        pca_loadings = [
+            {
+                "feature": feat,
+                "short": short_labels[feat],
+                "pc1": round(float(comps[0, j]), 4),
+                "pc2": round(float(comps[1, j]), 4),
+            }
+            for j, feat in enumerate(FEATURES)
+        ]
+
+        # Profil 4 cluster Ward (k = 4)
+        ward_labs = np.array(self.linkage_payloads["ward"]["cuts"]["4"]["labels"])
+        df_ward = self.df.copy()
+        df_ward["cluster"] = ward_labs
+        ward_profiles = []
+        ward_descriptions = {
+            1: "Kesejahteraan rendah (Afghanistan, Rwanda, Laos, Kamboja)",
+            2: "Paling sejahtera & sangat bersih korupsi (Finlandia, Singapura)",
+            3: "GDP cukup baik, namun kebebasan rendah & korupsi tinggi",
+            4: "Kelompok menengah-atas (Indonesia + 5 negara ASEAN lainnya)",
+        }
+        for cid in sorted(np.unique(ward_labs)):
+            grp = df_ward[df_ward["cluster"] == cid]
+            sea_in = [c for c in self.sea_countries if c in grp["Country name"].values]
+            ward_profiles.append(
+                {
+                    "cluster": f"C{int(cid)}",
+                    "cluster_id": int(cid),
+                    "count": int(len(grp)),
+                    "ladder": round(float(grp["Ladder score"].mean()), 4),
+                    "gdp": round(float(grp["Logged GDP per capita"].mean()), 4),
+                    "social": round(float(grp["Social support"].mean()), 4),
+                    "life": round(float(grp["Healthy life expectancy"].mean()), 2),
+                    "freedom": round(float(grp["Freedom to make life choices"].mean()), 4),
+                    "generosity": round(float(grp["Generosity"].mean()), 4),
+                    "corruption": round(float(grp["Perceptions of corruption"].mean()), 4),
+                    "sea_countries": sea_in,
+                    "description": ward_descriptions.get(int(cid), ""),
+                }
+            )
+
+        # Ringkasan posisi Indonesia untuk semua linkage pada k=4 dan k=3
+        indonesia_summary = {
+            m: {
+                "k3": self.linkage_payloads[m]["cuts"]["3"]["indonesia"],
+                "k4": self.linkage_payloads[m]["cuts"]["4"]["indonesia"],
+            }
+            for m in LINKAGE_METHODS
+        }
+
+        # 5. Kesimpulan dinamis berbasis angka nyata dari backend
+        single_k3 = self.linkage_payloads["single"]["cuts"]["3"]
+        single_k4 = self.linkage_payloads["single"]["cuts"]["4"]
+        centroid_p = self.linkage_payloads["centroid"]
+        centroid_k3 = centroid_p["cuts"]["3"]
+        ward_k3 = self.linkage_payloads["ward"]["cuts"]["3"]
+        ward_k4 = self.linkage_payloads["ward"]["cuts"]["4"]
+        complete_k4 = self.linkage_payloads["complete"]["cuts"]["4"]
+        avg_k4 = self.linkage_payloads["average"]["cuts"]["4"]
+
+        indo_row = self.df.iloc[self.indo_idx]
+        indo_gen_z = float(self.X_scaled[self.indo_idx, FEATURES.index("Generosity")])
+
+        conclusions = [
+            {
+                "num": 1,
+                "tag": "Efek Chaining",
+                "title": "Single Linkage Tidak Layak untuk Segmentasi Negara",
+                "metric": f"146/149 negara (98.0%) | Sil = {single_k4['silhouette']:.4f}",
+                "body": (
+                    f"Single linkage mengalami chaining ekstrem: menggabungkan "
+                    f"{single_k3['max_cluster_size']}/149 negara (98.7%) di k=3 dan "
+                    f"{single_k4['max_cluster_size']}/149 negara (98.0%) di k=4 ke satu cluster raksasa, "
+                    f"menjatuhkan Silhouette ke {single_k4['silhouette']:.4f}."
+                ),
+            },
+            {
+                "num": 2,
+                "tag": "Non-Monotonic",
+                "title": "Centroid Linkage Tidak Stabil Meski Cophenetic Tertinggi",
+                "metric": f"{centroid_p['n_inversions']} inversi | Cophenetic = {centroid_p['cophenetic_corr']:.4f}",
+                "body": (
+                    f"Centroid linkage adalah satu-satunya metode non-monotonic "
+                    f"(is_monotonic = False) dengan {centroid_p['n_inversions']} kali inversi. "
+                    f"Walau Cophenetic Correlation tertinggi ({centroid_p['cophenetic_corr']:.4f}), "
+                    f"pada k=3 tetap menghasilkan partisi timpang ({centroid_k3['cluster_sizes_str']})."
+                ),
+            },
+            {
+                "num": 3,
+                "tag": "Evaluasi Kritis",
+                "title": "Jebakan Singleton pada Davies-Bouldin Index & Silhouette",
+                "metric": f"DBI = {single_k3['davies_bouldin']:.4f} (Semu di 147, 1, 1)",
+                "body": (
+                    f"Pada k=3, single, average, dan centroid mencatat DBI={single_k3['davies_bouldin']:.4f} "
+                    f"dan Silhouette={single_k3['silhouette']:.4f} yang tampak unggul, tetapi bersifat semu "
+                    f"karena hanya memisahkan 2 outlier (Rwanda & Afghanistan) menjadi singleton bersebaran nol."
+                ),
+            },
+            {
+                "num": 4,
+                "tag": "Rekomendasi Utama",
+                "title": "Ward Paling Seimbang (0 Singleton), Complete Alternatif Kompak",
+                "metric": f"Ward: 0 singleton | Complete k=4 Sil = {complete_k4['silhouette']:.4f}",
+                "body": (
+                    f"Ward adalah satu-satunya metode dengan 0 singleton di k=3 "
+                    f"({ward_k3['cluster_sizes_str']}; Sil={ward_k3['silhouette']:.4f}) dan k=4 "
+                    f"({ward_k4['cluster_sizes_str']}; Sil={ward_k4['silhouette']:.4f}). "
+                    f"Complete menjadi alternatif kompak dengan Silhouette lebih tinggi di k=4 "
+                    f"({complete_k4['silhouette']:.4f}, DBI={complete_k4['davies_bouldin']:.4f}) "
+                    f"meski menyisakan 1 singleton (Afghanistan)."
+                ),
+            },
+            {
+                "num": 5,
+                "tag": "Posisi Indonesia",
+                "title": "Cluster Indonesia Bergeser Tergantung Sensitivitas Linkage",
+                "metric": f"Generosity #1 Dunia (+{indo_row['Generosity']:.4f}, z = +{indo_gen_z:.2f})",
+                "body": (
+                    f"Dengan Generosity tertinggi di dunia (+{indo_row['Generosity']:.4f}, z=+{indo_gen_z:.2f}), "
+                    f"Ward (k=4) menempatkan Indonesia di {ward_k4['indonesia']['cluster']} "
+                    f"(n={ward_k4['indonesia']['cluster_size']}, mean Ladder={ward_k4['indonesia']['cluster_mean_ladder']:.4f}) "
+                    f"bersama 5 negara SEA lain; sedangkan Complete ({complete_k4['indonesia']['cluster']}, "
+                    f"n={complete_k4['indonesia']['cluster_size']}, Ladder={complete_k4['indonesia']['cluster_mean_ladder']:.4f}) "
+                    f"dan Average ({avg_k4['indonesia']['cluster']}, n={avg_k4['indonesia']['cluster_size']}, "
+                    f"Ladder={avg_k4['indonesia']['cluster_mean_ladder']:.4f}) menarik Indonesia ke kelompok menengah-bawah."
+                ),
+            },
+        ]
+
+        return {
+            "meta": {
+                "title": "Pengaruh Metode Linkage pada Agglomerative Hierarchical Clustering",
+                "subtitle": "Dataset World Happiness Report 2021 (149 Negara × 7 Fitur Numerik)",
+                "source_url": "https://worldhappiness.report/ed/2021/",
+                "source_file": "WHR21_Data_Figure_2.1.xls",
+                "csv_file": "world_happiness_report_2021_raw.csv",
+                "kaggle_ref": "dimitriirfan/indonesia-happiness-report",
+                "kaggle_slug": "ajaypalsinghls/world-happiness-report-2021",
+                "access_date": "3 Desember 2026",
+                "random_state": RANDOM_STATE,
+                "palette": CLUSTER_PALETTE,
+            },
+            "raw": {
+                "quality": self.quality,
+                "info_text": info_text,
+                "describe": describe_rows,
+                "rows": raw_rows,
+                "features": FEATURES,
+                "id_columns": ID_COLUMNS,
+                "excluded_columns": EXCLUDED_COLUMNS,
+            },
+            "preprocessing": {
+                "scaler_compare": scaler_compare,
+                "outliers": outliers_rows,
+                "n_outliers": len(outliers_rows),
+            },
+            "linkages": self.linkage_payloads,
+            "evaluation": eval_rows,
+            "pca": {
+                "pc1_var": round(float(var_exp[0]), 2),
+                "pc2_var": round(float(var_exp[1]), 2),
+                "total_var": round(float(var_exp.sum()), 2),
+                "points": pca_points,
+                "loadings": pca_loadings,
+                "ward_profiles": ward_profiles,
+                "indonesia_summary": indonesia_summary,
+                "sea_countries": self.sea_countries,
+            },
+            "conclusions": conclusions,
+            "code": self.get_source_code_blocks(),
+        }

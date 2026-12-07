@@ -1,0 +1,11 @@
+method,k,indonesia_cluster,cluster_size,cluster_mean_ladder,sea_countries_in_cluster,n_sea_in_cluster
+single,3,C1,147,5.5677,"Singapore, Thailand, Philippines, Vietnam, Malaysia, Indonesia, Laos, Cambodia, Myanmar",9
+single,4,C1,146,5.5635,"Singapore, Thailand, Philippines, Vietnam, Malaysia, Indonesia, Laos, Cambodia, Myanmar",9
+complete,3,C2,46,4.6348,"Thailand, Indonesia, Laos, Cambodia, Myanmar",5
+complete,4,C3,46,4.6348,"Thailand, Indonesia, Laos, Cambodia, Myanmar",5
+average,3,C1,147,5.5677,"Singapore, Thailand, Philippines, Vietnam, Malaysia, Indonesia, Laos, Cambodia, Myanmar",9
+average,4,C2,56,4.5577,"Indonesia, Laos, Cambodia, Myanmar",4
+centroid,3,C1,147,5.5677,"Singapore, Thailand, Philippines, Vietnam, Malaysia, Indonesia, Laos, Cambodia, Myanmar",9
+centroid,4,C2,126,5.3141,"Thailand, Philippines, Vietnam, Malaysia, Indonesia, Laos, Cambodia, Myanmar",8
+ward,3,C3,94,5.7308,"Thailand, Philippines, Vietnam, Malaysia, Indonesia, Myanmar",6
+ward,4,C4,76,5.9567,"Thailand, Philippines, Vietnam, Malaysia, Indonesia, Myanmar",6
