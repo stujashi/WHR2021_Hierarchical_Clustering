@@ -34,12 +34,25 @@ RANDOM_STATE = 42
 np.random.seed(RANDOM_STATE)
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_CSV_PATH = (
-    BASE_DIR.parent
-    / "output-stage"
-    / "01_data_mentah"
-    / "world_happiness_report_2021_raw.csv"
-)
+REPO_ROOT = BASE_DIR.parent
+DATA_CANDIDATE_PATHS = [
+    REPO_ROOT / "output-stage" / "01_data_mentah" / "world_happiness_report_2021_raw.csv",
+    REPO_ROOT / "output" / "world_happiness_report_2021_raw.csv",
+    REPO_ROOT / "WHR21_Data_Figure_2.1.xls",
+]
+DATA_CSV_PATH = DATA_CANDIDATE_PATHS[0]
+
+
+def resolve_dataset_path(preferred: Path | None = None) -> Path:
+    """Cari file dataset WHR 2021 dari lokasi utama atau fallback di repository."""
+    candidates = [preferred, *DATA_CANDIDATE_PATHS] if preferred else DATA_CANDIDATE_PATHS
+    for path in candidates:
+        if path is not None and path.exists():
+            return path
+    searched = ", ".join(str(p) for p in candidates if p is not None)
+    raise FileNotFoundError(
+        f"Dataset WHR 2021 tidak ditemukan. Lokasi yang diperiksa: {searched}"
+    )
 
 FEATURES = [
     "Ladder score",
@@ -195,11 +208,13 @@ def compute_pca_projection(X_scaled: np.ndarray) -> dict[str, Any]:
 class WHRAnalysisEngine:
     """Memuat data asli WHR 2021 dan menyajikan seluruh komputasi nyata."""
 
-    def __init__(self, csv_path: Path = DATA_CSV_PATH) -> None:
-        if not csv_path.exists():
-            raise FileNotFoundError(f"Dataset tidak ditemukan: {csv_path}")
-        self.csv_path = csv_path
-        self.df = pd.read_csv(csv_path)
+    def __init__(self, csv_path: Path | None = None) -> None:
+        resolved = resolve_dataset_path(csv_path)
+        self.csv_path = resolved
+        if resolved.suffix.lower() in {".xls", ".xlsx"}:
+            self.df = pd.read_excel(resolved)
+        else:
+            self.df = pd.read_csv(resolved)
         self.countries = self.df["Country name"].tolist()
         self.regions = self.df["Regional indicator"].tolist()
         self.indo_idx = int(self.df[self.df["Country name"] == "Indonesia"].index[0])

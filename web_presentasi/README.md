@@ -30,19 +30,30 @@ web_presentasi/
 
 ## Cara Menjalankan (Offline)
 
-### Opsi 1 — Menggunakan `.venv` yang sudah ada di `WHR2021_Hierarchical_Clustering/`
+### Opsi 1 — Dari root repository (direkomendasikan)
 
-```powershell
-cd "c:\Users\13faa\Workspace\ObsidianVaults\Academic\Semester 3\03 Data Science\WHR2021_Hierarchical_Clustering\web_presentasi"
-..\.venv\Scripts\python.exe app.py
+```bash
+# 1. Buat & aktifkan virtual environment
+python -m venv .venv
+
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+# 2. Instal dependensi
+pip install -r web_presentasi/requirements.txt
+
+# 3. Jalankan server lokal
+python web_presentasi/app.py
 ```
 
-Lalu buka browser dan akses: **`http://localhost:5000`**
+Lalu buka browser dan akses: **`http://localhost:5000`** (atau tambahkan `--open` agar terbuka otomatis, dan `--port 8080` jika port `5000` sedang dipakai).
 
-### Opsi 2 — Instalasi di environment Python baru
+### Opsi 2 — Langsung dari folder `web_presentasi/`
 
-```powershell
-cd "c:\Users\13faa\Workspace\ObsidianVaults\Academic\Semester 3\03 Data Science\WHR2021_Hierarchical_Clustering\web_presentasi"
+```bash
+cd web_presentasi
 pip install -r requirements.txt
 python app.py
 ```

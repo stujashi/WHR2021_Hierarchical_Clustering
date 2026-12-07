@@ -1,9 +1,6 @@
-Ran check correlation and examples of Logged GDP vs Ladder score
-Ran print exact values for sample countries
-
 ### 1. Apa itu `Logged GDP per capita`?
 
-`Logged GDP per capita` adalah **logaritma natural ($\ln$)** dari Produk Domestik Bruto (PDB) per kapita suatu negara (dalam satuan *Purchasing Power Parity* / PPP). Pada dataset kita ([world_happiness_report_2021_raw.csv](file:///c:/Users/13faa/Workspace/ObsidianVaults/Academic/Semester%203/03%20Data%20Science/WHR2021_Hierarchical_Clustering/output/world_happiness_report_2021_raw.csv)), nilainya berada di rentang **`6.6353` sampai `11.6466`** (rata-rata `9.4322`):
+`Logged GDP per capita` adalah **logaritma natural ($\ln$)** dari Produk Domestik Bruto (PDB) per kapita suatu negara (dalam satuan *Purchasing Power Parity* / PPP). Pada dataset kita ([world_happiness_report_2021_raw.csv](../output/world_happiness_report_2021_raw.csv)), nilainya berada di rentang **`6.6353` sampai `11.6466`** (rata-rata `9.4322`):
 
 - Contoh **Indonesia**: `Logged GDP per capita = 9.3648` (setara $\approx e^{9.3648} \approx 11{,}670$ dolar PPP per kapita).
 
@@ -33,4 +30,4 @@ Ran print exact values for sample countries
 3. **Berhubungan kuat, tetapi bukan satu-satunya penentu**:
    Kekayaan ekonomi tidak otomatis menentukan peringkat kebahagiaan secara mutlak. Contohnya di dataset kita: **Singapore** (`Logged GDP = 11.4880`) dan **Luxembourg** (`11.6466`) memiliki `Logged GDP per capita` lebih tinggi dari **Finland** (`10.7752`), namun `Ladder score` Singapore (`6.3765`) dan Luxembourg (`7.3244`) masih di bawah Finland (`7.8421`) karena pengaruh faktor non-ekonomi (`Social support`, `Freedom`, `Generosity`, dan *residual*).
 
-Inilah sebabnya pada grafik *PCA loadings* ([fig4_pca_clusters_k4.png](file:///c:/Users/13faa/Workspace/ObsidianVaults/Academic/Semester%203/03%20Data%20Science/WHR2021_Hierarchical_Clustering/output/fig4_pca_clusters_k4.png)) panah `Log GDP` dan `Ladder score` mengarah ke sisi yang sama (positif searah pada PC1), tetapi tetap terpisah secara dimensi dari `Generosity` dan `Perceptions of corruption`.
+Inilah sebabnya pada grafik *PCA loadings* ([fig4_pca_clusters_k4.png](../output/fig4_pca_clusters_k4.png)) panah `Log GDP` dan `Ladder score` mengarah ke sisi yang sama (positif searah pada PC1), tetapi tetap terpisah secara dimensi dari `Generosity` dan `Perceptions of corruption`.

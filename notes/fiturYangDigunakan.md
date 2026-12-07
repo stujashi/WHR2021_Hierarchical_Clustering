@@ -1,6 +1,4 @@
-Analyzed analisis_linkage_whr2021.py:L45-125
-
-Pada skrip [analisis_linkage_whr2021.py](file:///c:/Users/13faa/Workspace/ObsidianVaults/Academic/Semester%203/03%20Data%20Science/WHR2021_Hierarchical_Clustering/analisis_linkage_whr2021.py#L52-L125), dari total **20 kolom** data mentah, hanya **7 fitur numerik** yang masuk ke proses *clustering*, ditambah **2 kolom identitas/referensi** dan **4 tahap preprocessing**:
+Pada skrip [analisis_linkage_whr2021.py](../analisis_linkage_whr2021.py#L52-L125), dari total **20 kolom** data mentah, hanya **7 fitur numerik** yang masuk ke proses *clustering*, ditambah **2 kolom identitas/referensi** dan **4 tahap preprocessing**:
 
 ---
 
@@ -35,7 +33,7 @@ Pada skrip [analisis_linkage_whr2021.py](file:///c:/Users/13faa/Workspace/Obsidi
 3. **Standarisasi (`StandardScaler`)**:
    - Menyamakan skala seluruh 7 fitur menjadi *z-score* ($\mu = 0, \sigma = 1$).
    - Wajib dilakukan karena rentang aslinya sangat timpang (mis. `Healthy life expectancy` `48.48–76.95` dengan `std = 6.7621` vs `Freedom to make life choices` `0.3817–0.9701` dengan `std = 0.1133`), sehingga jarak Euclidean tidak didominasi satu fitur saja.
-   - Hasil tersimpan di [whr2021_scaled.csv](file:///c:/Users/13faa/Workspace/ObsidianVaults/Academic/Semester%203/03%20Data%20Science/WHR2021_Hierarchical_Clustering/output/whr2021_scaled.csv).
+   - Hasil tersimpan di [whr2021_scaled.csv](../output/whr2021_scaled.csv).
 4. **Identifikasi *Outlier* (`|z| > 2.5`) — Ditandai, Tidak Dihapus**:
-   - Menandai **15 negara** yang memiliki $|z| > 2.5$ pada minimal satu fitur ([outliers_zscore.csv](file:///c:/Users/13faa/Workspace/ObsidianVaults/Academic/Semester%203/03%20Data%20Science/WHR2021_Hierarchical_Clustering/output/outliers_zscore.csv)), misalnya `Afghanistan`, `Rwanda`, `Singapore`, dan `Indonesia` (`Generosity` $z = +3.71$).
+   - Menandai **15 negara** yang memiliki $|z| > 2.5$ pada minimal satu fitur ([outliers_zscore.csv](../output/outliers_zscore.csv)), misalnya `Afghanistan`, `Rwanda`, `Singapore`, dan `Indonesia` (`Generosity` $z = +3.71$).
    - **Sengaja tidak dibuang** agar seluruh `149` negara tetap dianalisis dan sensitivitas tiap metode *linkage* (`single`, `complete`, `average`, `centroid`, `ward`) terhadap *outlier* bisa dibandingkan secara langsung.

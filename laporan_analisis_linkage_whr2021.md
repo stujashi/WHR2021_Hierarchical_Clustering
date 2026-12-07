@@ -230,7 +230,8 @@ Data lengkap tersimpan di [`output/indonesia_clusters.csv`](output/indonesia_clu
 
 Seluruh analisis dapat dijalankan ulang secara deterministik (`RANDOM_STATE = 42`) menggunakan perintah:
 
-```powershell
-cd "c:\Users\13faa\Workspace\ObsidianVaults\Academic\Semester 3\03 Data Science\WHR2021_Hierarchical_Clustering"
-.\.venv\Scripts\python.exe analisis_linkage_whr2021.py
+```bash
+# Dari root repository WHR2021_Hierarchical_Clustering
+pip install -r requirements.txt
+python analisis_linkage_whr2021.py
 ```

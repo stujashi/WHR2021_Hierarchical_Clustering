@@ -1,10 +1,8 @@
-Ran verify whisker CI formula and Dystopia+residual decomposition
-
 ### 1. `upperwhisker` dan `lowerwhisker` (Interval Kepercayaan 95%)
 
 Keduanya adalah **batas atas dan batas bawah *95% Confidence Interval* (CI)** dari estimasi `Ladder score` hasil survei Gallup World Poll (dinamakan *whisker* karena pada grafik batang World Happiness Report digambar sebagai garis "kumis" *error bar* di ujung batang).
 
-Pada dataset kita ([world_happiness_report_2021_raw.csv](file:///c:/Users/13faa/Workspace/ObsidianVaults/Academic/Semester%203/03%20Data%20Science/WHR2021_Hierarchical_Clustering/output/world_happiness_report_2021_raw.csv)), hubungannya tepat eksak (`max diff = 0.0`) dengan `Standard error of ladder score` ($\text{SE}$):
+Pada dataset kita ([world_happiness_report_2021_raw.csv](../output/world_happiness_report_2021_raw.csv)), hubungannya tepat eksak (`max diff = 0.0`) dengan `Standard error of ladder score` ($\text{SE}$):
 
 $$\text{upperwhisker} = \text{Ladder score} + 1.96 \times \text{SE}$$
 $$\text{lowerwhisker} = \text{Ladder score} - 1.96 \times \text{SE}$$
