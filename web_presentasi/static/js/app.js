@@ -6,7 +6,7 @@
   "use strict";
 
   const TOTAL_SLIDES = 7;
-  const SPEAKER_NAMES = { 1: "Orang 1", 2: "Orang 2", 3: "Orang 3" };
+  const SPEAKER_NAMES = { 1: "Arya", 2: "Faisal", 3: "Fakhri" };
 
   let DATA = null;
   let currentSlide = 0;
@@ -180,8 +180,8 @@
     $("#s1-meta-cards").innerHTML = `
       <div class="meta-tile">
         <span class="mt-label">Sumber Resmi</span>
-        <span class="mt-val">WHR 2021</span>
-        <span class="mt-sub">${m.source_file}</span>
+        <a class="mt-val mt-link" href="${m.source_url}" target="_blank" rel="noopener noreferrer">WHR 2021 ↗</a>
+        <a class="mt-sub mt-sub-link" href="/view?path=${encodeURIComponent(m.source_file)}" target="_blank" rel="noopener noreferrer">${m.source_file}</a>
       </div>
       <div class="meta-tile">
         <span class="mt-label">Tanggal Akses</span>

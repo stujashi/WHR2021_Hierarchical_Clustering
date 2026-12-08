@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ file_name }} — Data Viewer WHR 2021</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      height: auto;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .viewer-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .viewer-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .vh-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .kind-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      flex-shrink: 0;
+    }
+    .kind-badge.kind-python { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .kind-badge.kind-image { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+    .kind-badge.kind-pdf { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+    .kind-badge.kind-markdown { background: #EDE9FE; color: #5B21B6; border-color: #DDD6FE; }
+    .kind-badge.kind-error { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+
+    .vh-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .vh-path {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .vh-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .vh-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-right: 4px;
+    }
+    .meta-pill {
+      font-size: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text-muted);
+    }
+    .meta-pill strong { color: var(--text); }
+
+    .v-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .v-btn:hover { background: #F1F5F9; border-color: #94A3B8; }
+    .v-btn.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .v-btn.primary:hover { background: #115E59; border-color: #115E59; }
+    .v-btn.active {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .viewer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .viewer-search {
+      min-width: 260px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      background: #FFFFFF;
+      color: var(--text);
+    }
+    .viewer-search:focus { outline: 2px solid #0F766E33; border-color: var(--accent); }
+
+    /* Table View */
+    .viewer-table-scroll {
+      max-height: 76vh;
+      overflow: auto;
+    }
+    .viewer-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .viewer-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #F8FAFC;
+      color: var(--text);
+      font-weight: 750;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 2px solid var(--border-strong);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    .viewer-table thead th:hover { background: #EEF2FF; }
+    .viewer-table thead th.num,
+    .viewer-table tbody td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .viewer-table tbody td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #EEF2F6;
+      white-space: nowrap;
+    }
+    .viewer-table tbody tr:hover { background: #F8FAFC; }
+    .viewer-table tbody tr.row-indonesia {
+      background: #FEF9C3;
+      font-weight: 700;
+    }
+    .viewer-table tbody tr.row-indonesia:hover { background: #FEF08A; }
+
+    /* Code & Text View */
+    .viewer-code-wrap {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 16px 18px;
+      overflow: auto;
+      max-height: 78vh;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .viewer-text-wrap {
+      background: #FFFFFF;
+      color: #1E293B;
+      padding: 18px 22px;
+      overflow: auto;
+      max-height: 78vh;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin: 0;
+      white-space: pre;
+    }
+
+    /* Markdown View */
+    .md-body {
+      padding: 24px 32px;
+      max-width: 980px;
+      line-height: 1.65;
+      font-size: 14.5px;
+    }
+    .md-body h1 { font-size: 24px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+    .md-body h2 { font-size: 18px; margin: 22px 0 8px; color: #0F766E; }
+    .md-body h3 { font-size: 15.5px; margin: 16px 0 6px; }
+    .md-body p { margin: 8px 0; }
+    .md-body ul, .md-body ol { margin: 8px 0 12px; padding-left: 22px; }
+    .md-body li { margin: 4px 0; }
+    .md-body blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: #134E4A;
+    }
+    .md-body hr { border: 0; border-top: 1px solid var(--border); margin: 18px 0; }
+    .md-body pre.md-code {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12.5px;
+    }
+    .md-body pre.md-code code { background: transparent; color: inherit; padding: 0; }
+    .md-body a { color: #0369A1; font-weight: 600; }
+    .md-table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--border); border-radius: 8px; }
+
+    /* Image View */
+    .image-stage {
+      padding: 20px;
+      background: #F8FAFC;
+      text-align: center;
+      overflow: auto;
+      max-height: 80vh;
+    }
+    .image-stage img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      box-shadow: var(--shadow-sm);
+      transition: max-width 0.15s ease;
+    }
+    .image-stage img.zoomed {
+      max-width: none;
+    }
+
+    /* PDF View */
+    .pdf-frame {
+      width: 100%;
+      height: 82vh;
+      border: 0;
+      display: block;
+      background: #334155;
+    }
+
+    /* Error Card */
+    .error-box {
+      padding: 36px 28px;
+      text-align: center;
+    }
+    .error-box h2 { margin: 0 0 8px; color: #991B1B; }
+    .error-box p { margin: 0; color: var(--text-muted); max-width: 640px; margin-inline: auto; }
+
+    /* File Description Banner */
+    .desc-banner {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0FDFA 100%);
+      border: 1px solid #CCFBF1;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 13px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .desc-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .desc-stage {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #0F766E;
+      background: #CCFBF1;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .desc-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .desc-summary {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .desc-hint {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #0F766E;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="viewer-shell">
+    <header class="viewer-header">
+      <div class="vh-left">
+        <span class="kind-badge kind-{{ kind }}">{{ kind_label }}</span>
+        <div>
+          <h1 class="vh-title">{{ file_name }}</h1>
+          <div class="vh-path">{{ rel_path }}</div>
+        </div>
+      </div>
+
+      <div class="vh-right">
+        <div class="vh-meta">
+          {% for label, val in meta_items %}
+          <span class="meta-pill">{{ label }}: <strong>{{ val }}</strong></span>
+          {% endfor %}
+        </div>
+        {% if kind != 'error' %}
+          <a class="v-btn" href="{{ raw_url }}" target="_blank" rel="noopener noreferrer">Buka Raw ↗</a>
+          <a class="v-btn primary" href="{{ download_url }}">Unduh</a>
+        {% endif %}
+        <button type="button" class="v-btn" onclick="window.close()">Tutup Tab</button>
+      </div>
+    </header>
+
+    {% if file_desc and kind != 'error' %}
+    <section class="desc-banner" aria-label="Deskripsi File">
+      <div class="desc-top">
+        <span class="desc-stage">{{ file_desc.stage }}</span>
+        <h2 class="desc-title">{{ file_desc.title }}</h2>
+      </div>
+      <p class="desc-summary">{{ file_desc.summary }}</p>
+      {% if file_desc.hint %}
+      <p class="desc-hint">💡 {{ file_desc.hint }}</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <main class="viewer-card">
+      {% if kind == 'error' %}
+        <div class="error-box">
+          <h2>File Tidak Dapat Dibuka</h2>
+          <p>{{ error }}</p>
+        </div>
+
+      {% elif kind == 'table' %}
+        <div class="viewer-toolbar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <input type="text" id="tbl-search" class="viewer-search" placeholder="Cari baris / negara / nilai..." autocomplete="off">
+            <span id="tbl-count" style="font-size:12.5px;color:var(--text-muted);">
+              Menampilkan <strong>{{ table_rows|length }}</strong> dari <strong>{{ table_rows|length }}</strong> baris · Klik judul kolom untuk mengurutkan
+            </span>
+          </div>
+          {% if raw_text %}
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="v-btn active" id="btn-mode-table">Tampilan Tabel</button>
+            <button type="button" class="v-btn" id="btn-mode-raw">Raw CSV</button>
+          </div>
+          {% endif %}
+        </div>
+
+        <div id="view-table" class="viewer-table-scroll">
+          <table class="viewer-table" id="data-viewer-table">
+            <thead>
+              <tr>
+                <th class="num" data-col-idx="-1">#</th>
+                {% for col in columns %}
+                <th class="{% if col in numeric_cols %}num{% endif %}" data-col-idx="{{ loop.index0 }}" data-is-num="{{ '1' if col in numeric_cols else '0' }}">{{ col }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in table_rows %}
+              <tr class="{% if row.is_indo %}row-indonesia{% endif %}">
+                <td class="num" data-sort="{{ row.idx }}">{{ row.idx }}</td>
+                {% for cell in row.cells %}
+                <td class="{% if cell.is_num %}num{% endif %}" data-sort="{{ cell.raw }}">{{ cell.display }}</td>
+                {% endfor %}
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if raw_text %}
+        <pre id="view-raw" class="viewer-text-wrap hidden">{{ raw_text }}</pre>
+        {% endif %}
+
+      {% elif kind == 'python' %}
+        <div class="viewer-toolbar">
+          <span style="font-size:12.5px;color:var(--text-muted);">Kode sumber Python (syntax-highlighted, 100% lokal &amp; offline)</span>
+          <button type="button" class="v-btn" id="btn-copy-code">Salin Kode</button>
+        </div>
+        <div class="viewer-code-wrap" id="py-code-host"></div>
+        <textarea class="hidden" id="py-raw-source">{{ code_text }}</textarea>
+
+      {% elif kind == 'markdown' %}
+        <div class="viewer-toolbar">
+          <span style="font-size:12.5px;color:var(--text-muted);">Dokumen Markdown terformat</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="v-btn active" id="btn-md-rendered">Tampilan Rapih</button>
+            <button type="button" class="v-btn" id="btn-md-raw">Raw Markdown</button>
+            <button type="button" class="v-btn" id="btn-copy-text">Salin Teks</button>
+          </div>
+        </div>
+        <article id="md-rendered" class="md-body">{{ md_html | safe }}</article>
+        <pre id="md-raw" class="viewer-text-wrap hidden">{{ raw_text }}</pre>
+
+      {% elif kind == 'image' %}
+        <div class="viewer-toolbar">
+          <span style="font-size:12.5px;color:var(--text-muted);">Klik gambar atau tombol Zoom untuk memperbesar ke ukuran asli (100%)</span>
+          <button type="button" class="v-btn" id="btn-zoom-img">Perbesar 100%</button>
+        </div>
+        <div class="image-stage">
+          <img id="viewer-img" src="{{ raw_url }}" alt="{{ file_name }}">
+        </div>
+
+      {% elif kind == 'pdf' %}
+        <div class="viewer-toolbar">
+          <span style="font-size:12.5px;color:var(--text-muted);">
+            Pratinjau PDF{% if page_num %} — dibuka pada <strong>halaman {{ page_num }}</strong>{% endif %}
+          </span>
+          <a class="v-btn" href="{{ pdf_src }}" target="_blank" rel="noopener noreferrer">Buka PDF Penuh ↗</a>
+        </div>
+        <iframe class="pdf-frame" src="{{ pdf_src }}" title="{{ file_name }}"></iframe>
+
+      {% else %}
+        <div class="viewer-toolbar">
+          <span style="font-size:12.5px;color:var(--text-muted);">Tampilan teks terformat</span>
+          <button type="button" class="v-btn" id="btn-copy-text">Salin Teks</button>
+        </div>
+        <pre id="plain-text-content" class="viewer-text-wrap">{{ raw_text }}</pre>
+      {% endif %}
+    </main>
+  </div>
+
+  {% if kind == 'python' %}
+  <script src="{{ url_for('static', filename='js/highlighter.js') }}"></script>
+  {% endif %}
+  <script>
+    (function () {
+      // Table search + sort + raw toggle
+      const tbl = document.getElementById("data-viewer-table");
+      if (tbl) {
+        const tbody = tbl.querySelector("tbody");
+        const allRows = Array.from(tbody.querySelectorAll("tr"));
+        const searchInput = document.getElementById("tbl-search");
+        const countEl = document.getElementById("tbl-count");
+
+        searchInput.addEventListener("input", () => {
+          const q = searchInput.value.trim().toLowerCase();
+          let shown = 0;
+          allRows.forEach((tr) => {
+            const match = !q || tr.textContent.toLowerCase().includes(q);
+            tr.style.display = match ? "" : "none";
+            if (match) shown++;
+          });
+          countEl.innerHTML = `Menampilkan <strong>${shown}</strong> dari <strong>${allRows.length}</strong> baris · Klik judul kolom untuk mengurutkan`;
+        });
+
+        let sortCol = null;
+        let sortAsc = true;
+        tbl.querySelectorAll("thead th").forEach((th, cellIndex) => {
+          th.addEventListener("click", () => {
+            if (sortCol === cellIndex) sortAsc = !sortAsc;
+            else { sortCol = cellIndex; sortAsc = true; }
+            const isNum = th.classList.contains("num");
+            allRows.sort((a, b) => {
+              const av = a.children[cellIndex].dataset.sort ?? a.children[cellIndex].textContent;
+              const bv = b.children[cellIndex].dataset.sort ?? b.children[cellIndex].textContent;
+              if (isNum) {
+                const an = parseFloat(av);
+                const bn = parseFloat(bv);
+                if (!Number.isNaN(an) && !Number.isNaN(bn)) return sortAsc ? an - bn : bn - an;
+              }
+              return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+            });
+            allRows.forEach((tr) => tbody.appendChild(tr));
+          });
+        });
+
+        const btnTable = document.getElementById("btn-mode-table");
+        const btnRaw = document.getElementById("btn-mode-raw");
+        const viewTable = document.getElementById("view-table");
+        const viewRaw = document.getElementById("view-raw");
+        if (btnTable && btnRaw && viewRaw) {
+          btnTable.addEventListener("click", () => {
+            btnTable.classList.add("active");
+            btnRaw.classList.remove("active");
+            viewTable.classList.remove("hidden");
+            viewRaw.classList.add("hidden");
+          });
+          btnRaw.addEventListener("click", () => {
+            btnRaw.classList.add("active");
+            btnTable.classList.remove("active");
+            viewRaw.classList.remove("hidden");
+            viewTable.classList.add("hidden");
+          });
+        }
+      }
+
+      // Python highlighting + copy
+      const pyHost = document.getElementById("py-code-host");
+      const pySrc = document.getElementById("py-raw-source");
+      if (pyHost && pySrc && window.PyHighlighter) {
+        const rawCode = pySrc.value;
+        pyHost.innerHTML = PyHighlighter.highlightPython(rawCode, []);
+        const copyBtn = document.getElementById("btn-copy-code");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", async () => {
+            await navigator.clipboard.writeText(rawCode);
+            copyBtn.textContent = "✓ Tersalin";
+            setTimeout(() => (copyBtn.textContent = "Salin Kode"), 1500);
+          });
+        }
+      }
+
+      // Markdown toggle + copy
+      const btnMdRen = document.getElementById("btn-md-rendered");
+      const btnMdRaw = document.getElementById("btn-md-raw");
+      const mdRen = document.getElementById("md-rendered");
+      const mdRaw = document.getElementById("md-raw");
+      if (btnMdRen && btnMdRaw && mdRen && mdRaw) {
+        btnMdRen.addEventListener("click", () => {
+          btnMdRen.classList.add("active");
+          btnMdRaw.classList.remove("active");
+          mdRen.classList.remove("hidden");
+          mdRaw.classList.add("hidden");
+        });
+        btnMdRaw.addEventListener("click", () => {
+          btnMdRaw.classList.add("active");
+          btnMdRen.classList.remove("active");
+          mdRaw.classList.remove("hidden");
+          mdRen.classList.add("hidden");
+        });
+      }
+
+      const btnCopyTxt = document.getElementById("btn-copy-text");
+      if (btnCopyTxt) {
+        btnCopyTxt.addEventListener("click", async () => {
+          const el = document.getElementById("md-raw") || document.getElementById("plain-text-content");
+          if (!el) return;
+          await navigator.clipboard.writeText(el.textContent);
+          btnCopyTxt.textContent = "✓ Tersalin";
+          setTimeout(() => (btnCopyTxt.textContent = "Salin Teks"), 1500);
+        });
+      }
+
+      // Image zoom toggle
+      const img = document.getElementById("viewer-img");
+      const btnZoom = document.getElementById("btn-zoom-img");
+      if (img && btnZoom) {
+        const toggleZoom = () => {
+          img.classList.toggle("zoomed");
+          btnZoom.textContent = img.classList.contains("zoomed") ? "Sesuaikan Layar" : "Perbesar 100%";
+        };
+        btnZoom.addEventListener("click", toggleZoom);
+        img.addEventListener("click", toggleZoom);
+      }
+    })();
+  </script>
+</body>
+</html>

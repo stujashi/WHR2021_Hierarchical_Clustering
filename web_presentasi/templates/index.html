@@ -11,7 +11,7 @@
     <!-- Top Header Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <span id="speaker-badge" class="speaker-badge speaker-1">Orang 1</span>
+        <span id="speaker-badge" class="speaker-badge speaker-1">Arya</span>
         <div class="topbar-titles">
           <div id="slide-kicker" class="slide-kicker">Bagian 1 · Sumber Data Mentah &amp; Preprocessing</div>
           <h1 id="slide-heading" class="slide-heading">Memuat komputasi Python...</h1>
@@ -30,14 +30,17 @@
 
     <!-- Main Slide Stage -->
     <main class="stage" id="stage">
-      <!-- ==================== SLIDE 1 (ORANG 1) ==================== -->
+      <!-- ==================== SLIDE 1 (ARYA) ==================== -->
       <section class="slide active" data-slide="0" data-speaker="1"
-        data-kicker="Bagian Orang 1 · Sumber Data Mentah & Preprocessing"
+        data-kicker="Bagian Arya · Sumber Data Mentah & Preprocessing"
         data-title="Pengaruh Metode Linkage pada Agglomerative Hierarchical Clustering">
 
         <div class="hero-strip">
           <div class="hero-copy">
-            <div class="pill-tag">World Happiness Report 2021 · 100% Lokal &amp; Offline</div>
+            <div class="hero-tag-row">
+              <div class="pill-tag">World Happiness Report 2021 · 100% Lokal &amp; Offline</div>
+              <a class="hero-ext-link" href="https://worldhappiness.report/ed/2021/" target="_blank" rel="noopener noreferrer">Sumber Resmi: worldhappiness.report/ed/2021 ↗</a>
+            </div>
             <p class="lead-text">
               Menguji bagaimana pemilihan <strong>5 metode linkage</strong> (<code>single</code>, <code>complete</code>, <code>average</code>, <code>centroid</code>, <code>ward</code>) dengan jarak <strong>Euclidean</strong> memengaruhi struktur cluster, sensitivitas outlier, dan posisi <strong>Indonesia</strong> pada 149 negara.
             </p>
@@ -124,18 +127,18 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Data Terkait:</span>
-          <code>WHR2021_Hierarchical_Clustering/WHR21_Data_Figure_2.1.xls</code>
-          <code>output-stage/01_data_mentah/world_happiness_report_2021_raw.csv</code>
-          <code>output-stage/01_data_mentah/raw_head10.csv</code>
-          <code>output-stage/01_data_mentah/raw_info.txt</code>
-          <code>output-stage/01_data_mentah/raw_describe.csv</code>
+          <a class="path-link" href="/view?path=WHR21_Data_Figure_2.1.xls" target="_blank" rel="noopener noreferrer">WHR21_Data_Figure_2.1.xls</a>
+          <a class="path-link" href="/view?path=output-stage/01_data_mentah/world_happiness_report_2021_raw.csv" target="_blank" rel="noopener noreferrer">output-stage/01_data_mentah/world_happiness_report_2021_raw.csv</a>
+          <a class="path-link" href="/view?path=output-stage/01_data_mentah/raw_head10.csv" target="_blank" rel="noopener noreferrer">output-stage/01_data_mentah/raw_head10.csv</a>
+          <a class="path-link" href="/view?path=output-stage/01_data_mentah/raw_info.txt" target="_blank" rel="noopener noreferrer">output-stage/01_data_mentah/raw_info.txt</a>
+          <a class="path-link" href="/view?path=output-stage/01_data_mentah/raw_describe.csv" target="_blank" rel="noopener noreferrer">output-stage/01_data_mentah/raw_describe.csv</a>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 2 (ORANG 1) ==================== -->
+      <!-- ==================== SLIDE 2 (ARYA) ==================== -->
       <section class="slide" data-slide="1" data-speaker="1"
-        data-kicker="Bagian Orang 1 · Seleksi Fitur, StandardScaler & Outlier"
-        data-title="Langkah Preprocessing Data (Nyata di Backend Python)">
+        data-kicker="Bagian Arya · Seleksi Fitur, StandardScaler & Outlier"
+        data-title="Langkah Preprocessing Data (Python)">
 
         <div class="grid-2-equal">
           <!-- Left Column: Feature Selection + StandardScaler -->
@@ -197,7 +200,7 @@
             <div class="card code-card">
               <div class="card-header compact">
                 <div>
-                  <h2 class="card-title">Eksekusi Nyata Python Backend</h2>
+                  <h2 class="card-title">Eksekusi Python</h2>
                   <p class="card-sub" id="prep-run-status">Klik tombol untuk menjalankan ulang 4 tahap preprocessing di server Flask.</p>
                 </div>
                 <button type="button" id="btn-run-prep" class="btn-primary btn-sm">▶ Run Preprocessing (Python)</button>
@@ -210,17 +213,17 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Data Terkait:</span>
-          <code>output-stage/01_data_mentah/world_happiness_report_2021_raw.csv</code>
-          <code>output-stage/02_preprocessing_data/whr2021_scaled.csv</code>
-          <code>output-stage/02_preprocessing_data/outliers_zscore.csv</code>
-          <code>notes/fiturYangDigunakan.md</code>
-          <code>web_presentasi/analysis_engine.py</code>
+          <a class="path-link" href="/view?path=output-stage/01_data_mentah/world_happiness_report_2021_raw.csv" target="_blank" rel="noopener noreferrer">output-stage/01_data_mentah/world_happiness_report_2021_raw.csv</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/whr2021_scaled.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/whr2021_scaled.csv</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/outliers_zscore.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/outliers_zscore.csv</a>
+          <a class="path-link" href="/view?path=notes/fiturYangDigunakan.md" target="_blank" rel="noopener noreferrer">notes/fiturYangDigunakan.md</a>
+          <a class="path-link" href="/view?path=web_presentasi/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi/analysis_engine.py</a>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 3 (ORANG 2) ==================== -->
+      <!-- ==================== SLIDE 3 (FAISAL) ==================== -->
       <section class="slide" data-slide="2" data-speaker="2"
-        data-kicker="Bagian Orang 2 · Konsep Algoritma & 5 Kriteria Linkage"
+        data-kicker="Bagian Faisal · Konsep Algoritma & 5 Kriteria Linkage"
         data-title="Agglomerative Hierarchical Clustering & 5 Metode Linkage">
 
         <div class="card flow-card">
@@ -323,16 +326,16 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Referensi &amp; Kode:</span>
-          <code>Clustering Semester Ganjil 2024 2025.pdf (hal. 43–51)</code>
-          <code>output-stage/02_preprocessing_data/whr2021_scaled.csv</code>
-          <code>analisis_linkage_whr2021.py</code>
-          <code>web_presentasi/analysis_engine.py</code>
+          <a class="path-link" href="/view?path=Clustering%20Semester%20Ganjil%202024%202025.pdf&amp;page=43" target="_blank" rel="noopener noreferrer">Clustering Semester Ganjil 2024 2025.pdf (hal. 43–51)</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/whr2021_scaled.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/whr2021_scaled.csv</a>
+          <a class="path-link" href="/view?path=analisis_linkage_whr2021.py" target="_blank" rel="noopener noreferrer">analisis_linkage_whr2021.py</a>
+          <a class="path-link" href="/view?path=web_presentasi/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi/analysis_engine.py</a>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 4 (ORANG 2) ==================== -->
+      <!-- ==================== SLIDE 4 (FAISAL) ==================== -->
       <section class="slide" data-slide="3" data-speaker="2"
-        data-kicker="Bagian Orang 2 · Dendrogram Interaktif & Non-Monotonic Centroid"
+        data-kicker="Bagian Faisal · Dendrogram Interaktif & Non-Monotonic Centroid"
         data-title="Dendrogram Interaktif: Merge demi Merge & Tampilan 2×3">
 
         <!-- Control Toolbar -->
@@ -397,7 +400,7 @@
             <div class="card code-card flex-grow">
               <div class="card-header compact">
                 <div>
-                  <h3 class="card-title">Kode Python Nyata (<code>SciPy</code>)</h3>
+                  <h3 class="card-title">Live Kode Python (<code>SciPy</code>)</h3>
                   <p class="card-sub" id="linkage-run-status">Kode identik dengan fungsi backend.</p>
                 </div>
                 <button type="button" id="btn-run-linkage" class="btn-primary btn-sm">▶ Run Linkage (Python)</button>
@@ -422,16 +425,16 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Data &amp; Referensi:</span>
-          <code>output-stage/03_dendrogram_fig1/fig1_dendrogram_2x3.png</code>
-          <code>output-stage/02_preprocessing_data/whr2021_scaled.csv</code>
-          <code>Clustering Semester Ganjil 2024 2025.pdf (hal. 52–57)</code>
-          <code>web_presentasi/analysis_engine.py</code>
+          <a class="path-link" href="/view?path=output-stage/03_dendrogram_fig1/fig1_dendrogram_2x3.png" target="_blank" rel="noopener noreferrer">output-stage/03_dendrogram_fig1/fig1_dendrogram_2x3.png</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/whr2021_scaled.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/whr2021_scaled.csv</a>
+          <a class="path-link" href="/view?path=Clustering%20Semester%20Ganjil%202024%202025.pdf&amp;page=52" target="_blank" rel="noopener noreferrer">Clustering Semester Ganjil 2024 2025.pdf (hal. 52–57)</a>
+          <a class="path-link" href="/view?path=web_presentasi/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi/analysis_engine.py</a>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 5 (ORANG 3) ==================== -->
+      <!-- ==================== SLIDE 5 (FAKHRI) ==================== -->
       <section class="slide" data-slide="4" data-speaker="3"
-        data-kicker="Bagian Orang 3 · Evaluasi Kuantitatif 5 Metode Linkage"
+        data-kicker="Bagian Fakhri · Evaluasi Kuantitatif 5 Metode Linkage"
         data-title="Evaluasi Metrik: Cophenetic, Silhouette, DBI & Jebakan Singleton">
 
         <div class="toolbar-card">
@@ -472,7 +475,7 @@
         <div class="grid-eval-bottom mt-10">
           <div class="card">
             <div class="card-header compact">
-              <h3 class="card-title">Tabel Lengkap Evaluasi Linkage (Komputasi Nyata Python)</h3>
+              <h3 class="card-title">Tabel Lengkap Evaluasi Linkage (Komputasi Python)</h3>
             </div>
             <div class="table-scroll eval-table-scroll">
               <table class="data-table compact">
@@ -509,15 +512,15 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Data &amp; Referensi:</span>
-          <code>output-stage/04_evaluasi_linkage_fig2/evaluasi_linkage.csv</code>
-          <code>output-stage/04_evaluasi_linkage_fig2/fig2_evaluasi_linkage.png</code>
-          <code>Clustering Semester Ganjil 2024 2025.pdf (hal. 42)</code>
+          <a class="path-link" href="/view?path=output-stage/04_evaluasi_linkage_fig2/evaluasi_linkage.csv" target="_blank" rel="noopener noreferrer">output-stage/04_evaluasi_linkage_fig2/evaluasi_linkage.csv</a>
+          <a class="path-link" href="/view?path=output-stage/04_evaluasi_linkage_fig2/fig2_evaluasi_linkage.png" target="_blank" rel="noopener noreferrer">output-stage/04_evaluasi_linkage_fig2/fig2_evaluasi_linkage.png</a>
+          <a class="path-link" href="/view?path=Clustering%20Semester%20Ganjil%202024%202025.pdf&amp;page=42" target="_blank" rel="noopener noreferrer">Clustering Semester Ganjil 2024 2025.pdf (hal. 42)</a>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 6 (ORANG 3) ==================== -->
+      <!-- ==================== SLIDE 6 (FAKHRI) ==================== -->
       <section class="slide" data-slide="5" data-speaker="3"
-        data-kicker="Bagian Orang 3 · Visualisasi PCA 2D & Posisi Indonesia (k = 4)"
+        data-kicker="Bagian Fakhri · Visualisasi PCA 2D & Posisi Indonesia (k = 4)"
         data-title="Peta PCA 2D, Kompas Fitur, & Pergeseran Cluster Indonesia">
 
         <div class="toolbar-card">
@@ -600,16 +603,16 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Data Terkait:</span>
-          <code>output-stage/05_pca_dan_indonesia_fig4/fig4_pca_clusters_k4.png</code>
-          <code>output-stage/05_pca_dan_indonesia_fig4/indonesia_clusters.csv</code>
-          <code>output-stage/05_pca_dan_indonesia_fig4/profile_ward_k4.csv</code>
-          <code>output-stage/02_preprocessing_data/whr2021_scaled.csv</code>
+          <a class="path-link" href="/view?path=output-stage/05_pca_dan_indonesia_fig4/fig4_pca_clusters_k4.png" target="_blank" rel="noopener noreferrer">output-stage/05_pca_dan_indonesia_fig4/fig4_pca_clusters_k4.png</a>
+          <a class="path-link" href="/view?path=output-stage/05_pca_dan_indonesia_fig4/indonesia_clusters.csv" target="_blank" rel="noopener noreferrer">output-stage/05_pca_dan_indonesia_fig4/indonesia_clusters.csv</a>
+          <a class="path-link" href="/view?path=output-stage/05_pca_dan_indonesia_fig4/profile_ward_k4.csv" target="_blank" rel="noopener noreferrer">output-stage/05_pca_dan_indonesia_fig4/profile_ward_k4.csv</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/whr2021_scaled.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/whr2021_scaled.csv</a>
         </div>
       </section>
 
-      <!-- ==================== SLIDE 7 (ORANG 3) ==================== -->
+      <!-- ==================== SLIDE 7 (FAKHRI) ==================== -->
       <section class="slide" data-slide="6" data-speaker="3"
-        data-kicker="Bagian Orang 3 · Sintesis & Kesimpulan Berbasis Angka"
+        data-kicker="Bagian Fakhri · Sintesis & Kesimpulan Berbasis Angka"
         data-title="Kesimpulan Utama Pengaruh Metode Linkage (WHR 2021)">
 
         <div class="conclusion-grid" id="conclusions-grid"></div>
@@ -630,11 +633,11 @@
 
         <div class="slide-path-bar">
           <span class="spb-label">Path Laporan &amp; Sumber Lengkap:</span>
-          <code>output-stage/README_PRESENTASI.md</code>
-          <code>output-stage/04_evaluasi_linkage_fig2/evaluasi_linkage.csv</code>
-          <code>output-stage/05_pca_dan_indonesia_fig4/indonesia_clusters.csv</code>
-          <code>analisis_linkage_whr2021.py</code>
-          <code>Clustering Semester Ganjil 2024 2025.pdf</code>
+          <a class="path-link" href="/view?path=output-stage/README_PRESENTASI.md" target="_blank" rel="noopener noreferrer">output-stage/README_PRESENTASI.md</a>
+          <a class="path-link" href="/view?path=output-stage/04_evaluasi_linkage_fig2/evaluasi_linkage.csv" target="_blank" rel="noopener noreferrer">output-stage/04_evaluasi_linkage_fig2/evaluasi_linkage.csv</a>
+          <a class="path-link" href="/view?path=output-stage/05_pca_dan_indonesia_fig4/indonesia_clusters.csv" target="_blank" rel="noopener noreferrer">output-stage/05_pca_dan_indonesia_fig4/indonesia_clusters.csv</a>
+          <a class="path-link" href="/view?path=analisis_linkage_whr2021.py" target="_blank" rel="noopener noreferrer">analisis_linkage_whr2021.py</a>
+          <a class="path-link" href="/view?path=Clustering%20Semester%20Ganjil%202024%202025.pdf" target="_blank" rel="noopener noreferrer">Clustering Semester Ganjil 2024 2025.pdf</a>
         </div>
       </section>
     </main>
