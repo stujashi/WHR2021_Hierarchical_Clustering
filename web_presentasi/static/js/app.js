@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  const TOTAL_SLIDES = 7;
-  const SPEAKER_NAMES = { 1: "Arya", 2: "Faisal", 3: "Fakhri" };
+  // Fokus pada Slide 1–5 (Slide 1–4 + Slide 5 Kesimpulan; slide lanjutan di-skip/disembunyikan)
+  const TOTAL_SLIDES = 5;
 
   let DATA = null;
   let currentSlide = 0;
@@ -95,9 +95,12 @@
     initSlide2();
     initSlide3();
     initSlide4();
-    initSlide5();
-    initSlide6();
-    initSlide7();
+    initSlide5Summary();
+    if (TOTAL_SLIDES >= 6) {
+      initSlide5();
+      initSlide6();
+      initSlide7();
+    }
     bindGlobalNavigation();
 
     goToSlide(0);
@@ -142,10 +145,6 @@
     slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
 
     const activeEl = slides[currentSlide];
-    const speaker = Number(activeEl.dataset.speaker || 1);
-    const badge = $("#speaker-badge");
-    badge.textContent = SPEAKER_NAMES[speaker];
-    badge.className = `speaker-badge speaker-${speaker}`;
 
     $("#slide-kicker").textContent = activeEl.dataset.kicker || "";
     $("#slide-heading").textContent = activeEl.dataset.title || "";
@@ -165,8 +164,10 @@
     } else if (currentSlide === 3) {
       renderCurrentDendrogram();
     } else if (currentSlide === 4) {
+      revealSlide5Summary();
+    } else if (currentSlide === 5) {
       renderSlide5Evaluation();
-    } else if (currentSlide === 6) {
+    } else if (currentSlide === 7) {
       revealConclusions();
     }
   }
@@ -309,24 +310,41 @@
      SLIDE 2 — Seleksi Fitur, StandardScaler, Outlier & Run Preprocessing
      ======================================================================== */
   function initSlide2() {
+    const featLinks = DATA.raw.feature_links || {};
+    const makeChipLink = (name, cls, labelHtml, extraAttrs = "") => {
+      const linkInfo = featLinks[name];
+      const href = linkInfo ? linkInfo.url : DATA.meta.source_url;
+      const tip = linkInfo
+        ? `${linkInfo.source} — Klik untuk membuka paragraf penjelasan di tab baru`
+        : "Buka sumber resmi World Happiness Report (tab baru)";
+      return `<a class="feat-chip ${cls}" href="${href}" target="_blank" rel="noopener noreferrer" title="${tip}" ${extraAttrs}>${labelHtml}<span class="chip-ext" aria-hidden="true">↗</span></a>`;
+    };
+
     const keptHost = $("#kept-features-grid");
     keptHost.innerHTML =
-      DATA.raw.features.map((f) => `<span class="feat-chip kept">✓ ${f}</span>`).join("") +
-      DATA.raw.id_columns.map((f) => `<span class="feat-chip id-col">Label: ${f}</span>`).join("");
+      DATA.raw.features
+        .map((f) => makeChipLink(f, "kept", `✓ ${f}`))
+        .join("") +
+      DATA.raw.id_columns
+        .map((f) => makeChipLink(f, "id-col", `Label: ${f}`))
+        .join("");
 
     const excHost = $("#excluded-features-grid");
     excHost.innerHTML = DATA.raw.excluded_columns
-      .map(
-        (c, idx) =>
-          `<span class="feat-chip excluded" data-exc-idx="${idx}">✕ ${c.name}</span>`
+      .map((c, idx) =>
+        makeChipLink(c.name, "excluded", `✕ ${c.name}`, `data-exc-idx="${idx}"`)
       )
       .join("");
 
     excHost.querySelectorAll(".feat-chip.excluded").forEach((chip) => {
       const info = DATA.raw.excluded_columns[Number(chip.dataset.excIdx)];
+      const linkInfo = featLinks[info.name];
+      const srcNote = linkInfo
+        ? `<div class="tt-muted" style="margin-top:4px;"><strong>Klik ↗:</strong> ${linkInfo.source}</div>`
+        : "";
       chip.addEventListener("mouseenter", (evt) => {
         showTooltip(
-          `<div class="tt-title">${info.name}</div><div class="tt-warn">${info.category}</div><div class="tt-muted">${info.reason}</div>`,
+          `<div class="tt-title">${info.name}</div><div class="tt-warn">${info.category}</div><div class="tt-muted">${info.reason}</div>${srcNote}`,
           evt
         );
       });
@@ -887,6 +905,147 @@
   }
 
   /* ========================================================================
+     SLIDE 5 — Ringkasan & Kesimpulan Slide 1–4
+     ======================================================================== */
+  function initSlide5Summary() {
+    const q = DATA.raw.quality;
+    const scaler = DATA.preprocessing.scaler_compare;
+    const life = scaler.find((s) => s.feature === "Healthy life expectancy");
+    const freedom = scaler.find((s) => s.feature === "Freedom to make life choices");
+    const indoRaw = DATA.raw.rows.find((r) => r.is_indonesia);
+    const topOutlier = DATA.preprocessing.outliers[0];
+    const indoOutlier = DATA.preprocessing.outliers.find((o) => o.is_indonesia);
+
+    const methodOrder = ["single", "complete", "average", "centroid", "ward"];
+    const methodNames = {
+      single: "Single",
+      complete: "Complete",
+      average: "Average",
+      centroid: "Centroid",
+      ward: "Ward",
+    };
+
+    const linkageRowsHtml = methodOrder
+      .map((m) => {
+        const p = DATA.linkages[m];
+        const sizesK4 = Object.values(p.cuts["4"].cluster_sizes).sort((a, b) => b - a);
+        const monoLabel = p.is_monotonic
+          ? `<span class="s5-pill ok">Monoton (0 inv.)</span>`
+          : `<span class="s5-pill warn">Non-Monoton (${p.n_inversions} inv.)</span>`;
+        const rowCls = m === "ward" ? ' class="s5-row-highlight"' : "";
+        return `
+          <tr${rowCls}>
+            <td><strong>${methodNames[m]}</strong></td>
+            <td class="num">${p.cophenetic_corr.toFixed(4)}</td>
+            <td>${monoLabel}</td>
+            <td class="num">${sizesK4.join(" / ")}</td>
+          </tr>`;
+      })
+      .join("");
+
+    const wardK4 = Object.values(DATA.linkages.ward.cuts["4"].cluster_sizes)
+      .sort((a, b) => b - a)
+      .join(", ");
+    const singleK4 = Object.values(DATA.linkages.single.cuts["4"].cluster_sizes)
+      .sort((a, b) => b - a)
+      .join(", ");
+    const centroidCoph = DATA.linkages.centroid.cophenetic_corr.toFixed(4);
+    const centroidInv = DATA.linkages.centroid.n_inversions;
+
+    const cards = [
+      {
+        slideIdx: 0,
+        badge: "Slide 1 · Data Mentah & Inspeksi",
+        metric: `${q.n_rows} negara × ${q.n_cols} kolom`,
+        title: "Dataset Bersih (0 Missing), Namun Skala Antar Fitur Timpang",
+        points: [
+          `Integritas data terjaga: <strong>${q.n_rows} negara</strong>, <strong>${q.missing_total} missing value</strong>, dan <strong>${q.dup_rows} duplikat</strong> (18 numerik + 2 teks).`,
+          `Ketimpangan skala mencolok: <code>Healthy life expectancy</code> (<code>std = ${life.raw_std.toFixed(2)}</code>) jauh lebih lebar daripada <code>Freedom</code> (<code>std = ${freedom.raw_std.toFixed(2)}</code>) — rasio ~${Math.round(life.raw_std / freedom.raw_std)}×.`,
+          `Indonesia berada di peringkat <strong>#${indoRaw.rank}</strong> (<code>Ladder = ${indoRaw.ladder.toFixed(4)}</code>) dengan <code>Generosity = +${indoRaw.generosity.toFixed(4)}</code> (#1 dunia).`,
+        ],
+      },
+      {
+        slideIdx: 1,
+        badge: "Slide 2 · Preprocessing & Outlier",
+        metric: `7 Fitur · ${DATA.preprocessing.n_outliers} Outlier`,
+        title: "Seleksi 7 Fitur + StandardScaler Menyamakan Bobot Jarak",
+        points: [
+          `<strong>20 → 7 fitur numerik inti</strong>: membuang 3 kolom ketidakpastian (<em>whisker/SE</em>), 1 konstan (<code>Dystopia</code>), dan 7 dekomposisi linear agar bebas multikolinearitas.`,
+          `<code>StandardScaler</code> mengubah seluruh 7 fitur menjadi z-score (<strong>&mu; = 0, &sigma; = 1</strong>) supaya perhitungan jarak Euclidean tidak didominasi fitur berskala besar.`,
+          `<strong>${DATA.preprocessing.n_outliers} negara outlier</strong> (<code>|z| &gt; 2.5</code>) sengaja dipertahankan: tertinggi <strong>${topOutlier.country}</strong> (<code>L2 = ${topOutlier.l2_norm.toFixed(2)}</code>) dan <strong>Indonesia</strong> (<code>L2 = ${indoOutlier.l2_norm.toFixed(2)}</code>, Generosity <code>z = +${indoOutlier.extremes[0].z.toFixed(2)}</code>).`,
+        ],
+      },
+      {
+        slideIdx: 2,
+        badge: "Slide 3 · Algoritma & 5 Linkage",
+        metric: "149 → 148 Merge → k = 3, 4",
+        title: "Satu Kerangka Bottom-Up, 5 Cara Mengukur Jarak Cluster",
+        points: [
+          `Setiap negara berawal sebagai <strong>149 cluster tunggal</strong>, lalu digabung berpasangan selama <strong>148 langkah</strong> memakai matriks jarak <strong>Euclidean</strong>.`,
+          `<strong>Single</strong> (min) peka <em>chaining</em>; <strong>Complete</strong> (max) kompak tapi sensitif titik ekstrem; <strong>Average</strong> (UPGMA) kompromi rata-rata pasangan.`,
+          `<strong>Centroid</strong> (jarak rata-rata geometris) berisiko <em>non-monotonic</em>; <strong>Ward</strong> meminimalkan kenaikan variansi (<code>&Delta;SSE</code>) dengan syarat wajib jarak Euclidean.`,
+        ],
+      },
+      {
+        slideIdx: 3,
+        badge: "Slide 4 · Hasil Dendrogram",
+        metric: `Ward 0 Singleton (${wardK4})`,
+        title: "Perbandingan Nyata 5 Dendrogram (148 Langkah Merge)",
+        tableHtml: `
+          <div class="table-scroll s5-table-wrap">
+            <table class="data-table compact s5-mini-table">
+              <thead>
+                <tr>
+                  <th>Metode</th>
+                  <th class="num">Cophenetic r</th>
+                  <th>Monotonisitas</th>
+                  <th class="num">Ukuran Cluster (k = 4)</th>
+                </tr>
+              </thead>
+              <tbody>${linkageRowsHtml}</tbody>
+            </table>
+          </div>
+          <p class="s5-note"><code>Centroid</code> mencatat <em>cophenetic</em> tertinggi (${centroidCoph}) tetapi mengalami <strong>${centroidInv} inversi</strong>; <code>Single</code> jatuh ke <em>chaining</em> (${singleK4}); hanya <strong><code>Ward</code></strong> yang bebas singleton (${wardK4}).</p>`,
+      },
+    ];
+
+    const host = $("#s5-summary-grid");
+    host.innerHTML = cards
+      .map(
+        (c) => `
+      <article class="summary-14-card" data-target-slide="${c.slideIdx}">
+        <div class="conc-top">
+          <button type="button" class="s5-jump-badge" data-jump-slide="${c.slideIdx}">${c.badge} ↗</button>
+          <span class="conc-metric">${c.metric}</span>
+        </div>
+        <h3 class="conc-title">${c.title}</h3>
+        ${
+          c.points
+            ? `<ul class="s5-points">${c.points.map((pt) => `<li>${pt}</li>`).join("")}</ul>`
+            : c.tableHtml
+        }
+      </article>`
+      )
+      .join("");
+
+    host.querySelectorAll("[data-jump-slide]").forEach((btn) => {
+      btn.addEventListener("click", () => goToSlide(Number(btn.dataset.jumpSlide)));
+    });
+
+    $("#btn-s5-back-1").addEventListener("click", () => goToSlide(0));
+    $("#btn-s5-back-4").addEventListener("click", () => goToSlide(3));
+  }
+
+  function revealSlide5Summary() {
+    const cards = $$("#s5-summary-grid .summary-14-card");
+    cards.forEach((c) => c.classList.remove("visible"));
+    concTimers.forEach((t) => clearTimeout(t));
+    concTimers = cards.map((c, idx) =>
+      setTimeout(() => c.classList.add("visible"), idx * 120)
+    );
+  }
+
+  /* ========================================================================
      SLIDE 7 — Kesimpulan Berbasis Angka
      ======================================================================== */
   function initSlide7() {
@@ -939,11 +1098,13 @@
       syncDendroGridVisibility();
       playDendroAnimation();
     } else if (currentSlide === 4) {
+      revealSlide5Summary();
+    } else if (currentSlide === 5) {
       const order = ["both", "3", "4"];
       evalMode = order[(order.indexOf(evalMode) + 1) % order.length];
       $$("#eval-k-tabs .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.evalMode === evalMode));
       renderSlide5Evaluation();
-    } else if (currentSlide === 5) {
+    } else if (currentSlide === 6) {
       // Cycle through all 5 methods smoothly on PCA
       let idx = WHRCharts.METHODS.indexOf(pcaMethod);
       isPlaying = true;
@@ -956,7 +1117,7 @@
         );
         updatePCAMethodView();
       }, 1500);
-    } else if (currentSlide === 6) {
+    } else if (currentSlide === 7) {
       revealConclusions();
     }
   }
@@ -984,14 +1145,16 @@
       setDendroK(4);
       resetDendroAnimation(false);
     } else if (currentSlide === 4) {
+      revealSlide5Summary();
+    } else if (currentSlide === 5) {
       evalMode = "both";
       $$("#eval-k-tabs .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.evalMode === "both"));
       renderSlide5Evaluation();
-    } else if (currentSlide === 5) {
+    } else if (currentSlide === 6) {
       pcaMethod = "ward";
       $$("#pca-method-tabs .seg-tab").forEach((b) => b.classList.toggle("active", b.dataset.pcaMethod === "ward"));
       updatePCAMethodView();
-    } else if (currentSlide === 6) {
+    } else if (currentSlide === 7) {
       revealConclusions();
     }
   }

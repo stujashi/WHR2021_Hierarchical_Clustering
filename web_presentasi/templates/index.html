@@ -11,7 +11,6 @@
     <!-- Top Header Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <span id="speaker-badge" class="speaker-badge speaker-1">Arya</span>
         <div class="topbar-titles">
           <div id="slide-kicker" class="slide-kicker">Bagian 1 · Sumber Data Mentah &amp; Preprocessing</div>
           <h1 id="slide-heading" class="slide-heading">Memuat komputasi Python...</h1>
@@ -20,19 +19,19 @@
 
       <div class="topbar-right">
         <nav class="slide-dots" id="slide-dots" aria-label="Navigasi Slide"></nav>
-        <div class="slide-counter" id="slide-counter">1 / 7</div>
+        <div class="slide-counter" id="slide-counter">1 / 5</div>
       </div>
 
       <div class="progress-track">
-        <div class="progress-fill" id="progress-fill" style="width: 14.28%"></div>
+        <div class="progress-fill" id="progress-fill" style="width: 20%"></div>
       </div>
     </header>
 
     <!-- Main Slide Stage -->
     <main class="stage" id="stage">
-      <!-- ==================== SLIDE 1 (ARYA) ==================== -->
+      <!-- ==================== SLIDE 1 ==================== -->
       <section class="slide active" data-slide="0" data-speaker="1"
-        data-kicker="Bagian Arya · Sumber Data Mentah & Preprocessing"
+        data-kicker="Bagian 1 · Sumber Data Mentah & Preprocessing"
         data-title="Pengaruh Metode Linkage pada Agglomerative Hierarchical Clustering">
 
         <div class="hero-strip">
@@ -135,9 +134,9 @@
         </div>
       </section>
 
-      <!-- ==================== SLIDE 2 (ARYA) ==================== -->
+      <!-- ==================== SLIDE 2 ==================== -->
       <section class="slide" data-slide="1" data-speaker="1"
-        data-kicker="Bagian Arya · Seleksi Fitur, StandardScaler & Outlier"
+        data-kicker="Bagian 2 · Seleksi Fitur, StandardScaler & Outlier"
         data-title="Langkah Preprocessing Data (Python)">
 
         <div class="grid-2-equal">
@@ -147,13 +146,13 @@
               <div class="card-header compact">
                 <div>
                   <h2 class="card-title">1. Seleksi Fitur (20 Kolom → 7 Fitur Numerik)</h2>
-                  <p class="card-sub">Arahkan kursor pada kolom redup untuk melihat alasan pengeluarannya.</p>
+                  <p class="card-sub">Klik fitur mana saja untuk membuka penjelasan resmi WHR (tab baru); hover kolom redup untuk alasan pengeluaran.</p>
                 </div>
                 <button type="button" id="btn-toggle-feat-anim" class="btn-chip">Filter 11 Kolom</button>
               </div>
-              <div class="feat-section-label">7 Fitur Numerik Terpilih + 2 Kolom Label</div>
+              <div class="feat-section-label">7 Fitur Numerik Terpilih + 2 Kolom Label (Klik untuk buka penjelasan WHR ↗)</div>
               <div class="chip-grid" id="kept-features-grid"></div>
-              <div class="feat-section-label mt-8">11 Kolom Numerik Dikeluarkan (Hover untuk alasan)</div>
+              <div class="feat-section-label mt-8">11 Kolom Numerik Dikeluarkan (Hover alasan · Klik buka WHR ↗)</div>
               <div class="chip-grid" id="excluded-features-grid"></div>
             </div>
 
@@ -221,9 +220,9 @@
         </div>
       </section>
 
-      <!-- ==================== SLIDE 3 (FAISAL) ==================== -->
+      <!-- ==================== SLIDE 3 ==================== -->
       <section class="slide" data-slide="2" data-speaker="2"
-        data-kicker="Bagian Faisal · Konsep Algoritma & 5 Kriteria Linkage"
+        data-kicker="Bagian 3 · Konsep Algoritma & 5 Kriteria Linkage"
         data-title="Agglomerative Hierarchical Clustering & 5 Metode Linkage">
 
         <div class="card flow-card">
@@ -333,9 +332,9 @@
         </div>
       </section>
 
-      <!-- ==================== SLIDE 4 (FAISAL) ==================== -->
+      <!-- ==================== SLIDE 4 ==================== -->
       <section class="slide" data-slide="3" data-speaker="2"
-        data-kicker="Bagian Faisal · Dendrogram Interaktif & Non-Monotonic Centroid"
+        data-kicker="Bagian 4 · Dendrogram Interaktif & Non-Monotonic Centroid"
         data-title="Dendrogram Interaktif: Merge demi Merge & Tampilan 2×3">
 
         <!-- Control Toolbar -->
@@ -432,8 +431,39 @@
         </div>
       </section>
 
-      <!-- ==================== SLIDE 5 (FAKHRI) ==================== -->
-      <section class="slide" data-slide="4" data-speaker="3"
+      <!-- ==================== SLIDE 5 (KESIMPULAN SLIDE 1–4) ==================== -->
+      <section class="slide" data-slide="4" data-speaker="1"
+        data-kicker="Bagian 5 · Ringkasan & Sintesis Alur Kerja (Slide 1–4)"
+        data-title="Kesimpulan Slide 1–4: Dari Data Mentah hingga Dendrogram 5 Linkage">
+
+        <div class="summary-14-grid" id="s5-summary-grid"></div>
+
+        <div class="card take-home-banner mt-12">
+          <div class="take-home-left">
+            <div class="pill-tag">Benang Merah Slide 1–4</div>
+            <h3>Preprocessing Ketat + 5 Kriteria Linkage Menghasilkan Struktur Pohon yang Sangat Berbeda</h3>
+            <p id="s5-synthesis-text">
+              Dari 149 negara tanpa nilai kosong (Slide 1), seleksi 7 fitur dan standarisasi <code>StandardScaler</code> dengan mempertahankan 15 outlier (Slide 2) memungkinkan 148 langkah penggabungan Euclidean (Slide 3) membuktikan karakter tiap linkage pada dendrogram (Slide 4): <code>Centroid</code> mencatat <em>cophenetic</em> tertinggi tetapi mengalami 19 inversi, <code>Single</code>/<code>Average</code>/<code>Centroid</code> menyisakan singleton, sedangkan <code>Ward</code> (dan <code>Complete</code> sebagai pembanding kompak) paling seimbang menghadapi outlier.
+            </p>
+          </div>
+          <div class="take-home-right">
+            <button type="button" id="btn-s5-back-1" class="btn-outline">Ulangi dari Slide 1</button>
+            <button type="button" id="btn-s5-back-4" class="btn-primary">Buka Dendrogram (Slide 4)</button>
+          </div>
+        </div>
+
+        <div class="slide-path-bar">
+          <span class="spb-label">Path Artefak Slide 1–4:</span>
+          <a class="path-link" href="/view?path=output-stage/01_data_mentah/raw_describe.csv" target="_blank" rel="noopener noreferrer">output-stage/01_data_mentah/raw_describe.csv</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/whr2021_scaled.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/whr2021_scaled.csv</a>
+          <a class="path-link" href="/view?path=output-stage/02_preprocessing_data/outliers_zscore.csv" target="_blank" rel="noopener noreferrer">output-stage/02_preprocessing_data/outliers_zscore.csv</a>
+          <a class="path-link" href="/view?path=output-stage/03_dendrogram_fig1/fig1_dendrogram_2x3.png" target="_blank" rel="noopener noreferrer">output-stage/03_dendrogram_fig1/fig1_dendrogram_2x3.png</a>
+          <a class="path-link" href="/view?path=web_presentasi/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi/analysis_engine.py</a>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 6 (FAKHRI — SKIPPED) ==================== -->
+      <section class="slide hidden" data-slide="5" data-speaker="3" data-skipped="true" aria-hidden="true"
         data-kicker="Bagian Fakhri · Evaluasi Kuantitatif 5 Metode Linkage"
         data-title="Evaluasi Metrik: Cophenetic, Silhouette, DBI & Jebakan Singleton">
 
@@ -518,8 +548,8 @@
         </div>
       </section>
 
-      <!-- ==================== SLIDE 6 (FAKHRI) ==================== -->
-      <section class="slide" data-slide="5" data-speaker="3"
+      <!-- ==================== SLIDE 7 (FAKHRI — SKIPPED) ==================== -->
+      <section class="slide hidden" data-slide="6" data-speaker="3" data-skipped="true" aria-hidden="true"
         data-kicker="Bagian Fakhri · Visualisasi PCA 2D & Posisi Indonesia (k = 4)"
         data-title="Peta PCA 2D, Kompas Fitur, & Pergeseran Cluster Indonesia">
 
@@ -610,8 +640,8 @@
         </div>
       </section>
 
-      <!-- ==================== SLIDE 7 (FAKHRI) ==================== -->
-      <section class="slide" data-slide="6" data-speaker="3"
+      <!-- ==================== SLIDE 8 (FAKHRI — SKIPPED) ==================== -->
+      <section class="slide hidden" data-slide="7" data-speaker="3" data-skipped="true" aria-hidden="true"
         data-kicker="Bagian Fakhri · Sintesis & Kesimpulan Berbasis Angka"
         data-title="Kesimpulan Utama Pengaruh Metode Linkage (WHR 2021)">
 

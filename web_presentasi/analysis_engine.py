@@ -15,6 +15,7 @@ import io
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -123,6 +124,194 @@ EXCLUDED_COLUMNS = [
         "reason": "Komponen residual dari dekomposisi linear Ladder score.",
     },
 ]
+
+WHR_2021_CH2_URL = "https://www.worldhappiness.report/ed/2021/happiness-trust-and-deaths-under-covid-19/"
+WHR_2022_CH2_URL = "https://www.worldhappiness.report/ed/2022/happiness-benevolence-and-trust-during-covid-19-and-beyond/"
+WHR_FAQ_URL = "https://www.worldhappiness.report/faq/"
+
+
+def _whr_text_url(base_url: str, text_start: str, text_end: str, anchor: str = "") -> str:
+    """Bangun URL dengan Scroll-To-Text Fragment (#:~:text=start,end) + fallback anchor."""
+    enc_start = quote(text_start, safe="").replace("-", "%2D")
+    enc_end = quote(text_end, safe="").replace("-", "%2D")
+    return f"{base_url}#{anchor}:~:text={enc_start},{enc_end}"
+
+
+FEATURE_WHR_LINKS: dict[str, dict[str, str]] = {
+    # 7 fitur numerik terpilih
+    "Ladder score": {
+        "url": _whr_text_url(
+            WHR_2021_CH2_URL,
+            "The Gallup World Poll",
+            "referred to as the Cantril ladder",
+        ),
+        "source": "WHR 2021 Bab 2 — Technical Box 1 (Cantril Ladder)",
+    },
+    "Logged GDP per capita": {
+        "url": _whr_text_url(
+            WHR_2022_CH2_URL,
+            "GDP per capita is in terms of Purchasing Power Parity",
+            "World Development Indicators",
+        ),
+        "source": "WHR Technical Box 2 — Definisi GDP per capita",
+    },
+    "Social support": {
+        "url": _whr_text_url(
+            WHR_2022_CH2_URL,
+            "Social support is the national average",
+            "whenever you need them",
+        ),
+        "source": "WHR Technical Box 2 — Definisi Social support",
+    },
+    "Healthy life expectancy": {
+        "url": _whr_text_url(
+            WHR_2022_CH2_URL,
+            "The time series for healthy life expectancy at birth",
+            "Global Health Observatory data repository",
+        ),
+        "source": "WHR Technical Box 2 — Definisi Healthy life expectancy",
+    },
+    "Freedom to make life choices": {
+        "url": _whr_text_url(
+            WHR_2022_CH2_URL,
+            "Freedom to make life choices is the national average",
+            "do with your life",
+        ),
+        "source": "WHR Technical Box 2 — Definisi Freedom to make life choices",
+    },
+    "Generosity": {
+        "url": _whr_text_url(
+            WHR_2022_CH2_URL,
+            "Generosity is the residual of regressing",
+            "on log GDP per capita",
+        ),
+        "source": "WHR Technical Box 2 — Definisi Generosity",
+    },
+    "Perceptions of corruption": {
+        "url": _whr_text_url(
+            WHR_2022_CH2_URL,
+            "Perceptions of corruption are the average of binary answers",
+            "businesses in this country or not",
+        ),
+        "source": "WHR Technical Box 2 — Definisi Perceptions of corruption",
+    },
+    # 2 kolom label
+    "Country name": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "Country and territory names often change",
+            "standard for all country names",
+            anchor="how-are-the-country-names-chosen",
+        ),
+        "source": "WHR FAQ — Standar Nama Negara (UN M49)",
+    },
+    "Regional indicator": {
+        "url": _whr_text_url(
+            WHR_2021_CH2_URL,
+            "The results in Table 2.2 reveal a considerable variety",
+            "global and regional trends comprising differing national experiences",
+        ),
+        "source": "WHR 2021 Bab 2 — Tren Global & Regional",
+    },
+    # 11 kolom numerik dikeluarkan
+    "Standard error of ladder score": {
+        "url": _whr_text_url(
+            WHR_2021_CH2_URL,
+            "Whiskers indicate 95% confidence intervals",
+            "clustered at the country level",
+        ),
+        "source": "WHR 2021 Bab 2 — Standard Errors & Confidence Intervals",
+    },
+    "upperwhisker": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "The confidence intervals shown by horizontal lines",
+            "population mean being located",
+            anchor="what-are-the-confidence-intervals-shown-in-figure-21",
+        ),
+        "source": "WHR FAQ — Confidence Intervals (Whiskers) Figure 2.1",
+    },
+    "lowerwhisker": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "The confidence intervals shown by horizontal lines",
+            "population mean being located",
+            anchor="what-are-the-confidence-intervals-shown-in-figure-21",
+        ),
+        "source": "WHR FAQ — Confidence Intervals (Whiskers) Figure 2.1",
+    },
+    "Ladder score in Dystopia": {
+        "url": _whr_text_url(
+            WHR_2021_CH2_URL,
+            "The second is the estimated life evaluation in a mythical country called dystopia",
+            "for each of the six variables",
+        ),
+        "source": "WHR 2021 Bab 2 — Dystopia (Skor 2.43)",
+    },
+    "Explained by: Log GDP per capita": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "They are calculated by multiplying the average national score",
+            "first equation of Table 2.1",
+            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+        ),
+        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+    },
+    "Explained by: Social support": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "They are calculated by multiplying the average national score",
+            "first equation of Table 2.1",
+            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+        ),
+        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+    },
+    "Explained by: Healthy life expectancy": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "we calculate the number of years by which healthy life expectancy",
+            "lowest life expectancy",
+            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+        ),
+        "source": "WHR FAQ — Contoh Sub-bar Healthy life expectancy",
+    },
+    "Explained by: Freedom to make life choices": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "They are calculated by multiplying the average national score",
+            "first equation of Table 2.1",
+            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+        ),
+        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+    },
+    "Explained by: Generosity": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "They are calculated by multiplying the average national score",
+            "first equation of Table 2.1",
+            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+        ),
+        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+    },
+    "Explained by: Perceptions of corruption": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "They are calculated by multiplying the average national score",
+            "first equation of Table 2.1",
+            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+        ),
+        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+    },
+    "Dystopia + residual": {
+        "url": _whr_text_url(
+            WHR_FAQ_URL,
+            "The difference between the combined six factors",
+            "residual",
+            anchor="what-are-the-residuals",
+        ),
+        "source": "WHR FAQ — Penjelasan Dystopia + Residual",
+    },
+}
 
 LINKAGE_METHODS = ["single", "complete", "average", "centroid", "ward"]
 K_RANGE = [2, 3, 4, 5, 6]
@@ -797,6 +986,7 @@ class WHRAnalysisEngine:
                 "features": FEATURES,
                 "id_columns": ID_COLUMNS,
                 "excluded_columns": EXCLUDED_COLUMNS,
+                "feature_links": FEATURE_WHR_LINKS,
             },
             "preprocessing": {
                 "scaler_compare": scaler_compare,
