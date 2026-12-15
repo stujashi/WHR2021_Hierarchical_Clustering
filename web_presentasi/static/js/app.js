@@ -19,6 +19,7 @@
   // Slide 2 state
   let featFiltered = false;
   let scalerMode = "raw";
+  let outlierMode = "2.5";
 
   // Slide 3 state
   let flowTimer = null;
@@ -160,7 +161,8 @@
     if (currentSlide === 0 && !rawShowAll && !rawSearchQuery) {
       playRaw10Reveal();
     } else if (currentSlide === 1) {
-      WHRCharts.renderScalerChart($("#scaler-chart"), DATA.preprocessing.scaler_compare, scalerMode);
+      renderScalerView();
+      renderOutlierView();
     } else if (currentSlide === 3) {
       renderCurrentDendrogram();
     } else if (currentSlide === 4) {
@@ -356,21 +358,74 @@
       applyFeatureFilterVisual();
     });
 
-    // StandardScaler tabs
+    // StandardScaler vs MinMaxScaler tabs
     $$("[data-scaler-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        $$("[data-scaler-mode]").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
         scalerMode = btn.dataset.scalerMode;
-        WHRCharts.renderScalerChart($("#scaler-chart"), DATA.preprocessing.scaler_compare, scalerMode);
+        $$("[data-scaler-mode]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.scalerMode === scalerMode)
+        );
+        renderScalerView();
       });
     });
 
-    // Outliers table (15 negara)
-    $("#outliers-tbody").innerHTML = DATA.preprocessing.outliers
+    // Outlier threshold tabs (|z| > 2.5 vs |z| > 3)
+    $$("[data-outlier-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        outlierMode = btn.dataset.outlierMode;
+        $$("[data-outlier-mode]").forEach((b) =>
+          b.classList.toggle("active", b.dataset.outlierMode === outlierMode)
+        );
+        renderOutlierView();
+      });
+    });
+
+    renderScalerView();
+    renderOutlierView();
+
+    // Render real Python preprocessing source code blocks
+    renderPrepCodeBlocks(null);
+
+    $("#btn-run-prep").addEventListener("click", runPreprocessingLive);
+  }
+
+  function renderScalerView() {
+    WHRCharts.renderScalerChart($("#scaler-chart"), DATA.preprocessing.scaler_compare, scalerMode);
+    const box = $("#scaler-desc-box");
+    const descriptions = {
+      raw: {
+        tone: "",
+        html: "<strong>Data Asli (Tanpa Standarisasi):</strong> Rentang &amp; sebaran tiap fitur sangat timpang — <code>Healthy life expectancy</code> (<code>σ = 6.76</code>) ~<strong>60× lebih besar</strong> dari <code>Freedom</code> (<code>σ = 0.11</code>), sehingga fitur berskala besar akan mendominasi jarak Euclidean.",
+      },
+      scaled: {
+        tone: "tone-teal",
+        html: "<strong>StandardScaler (z-score, &mu; = 0, &sigma; = 1) — Dipakai di Proyek:</strong> Menyamakan variansi semua fitur tepat <code>σ = 1.00</code> agar bobot jarak Euclidean &amp; metode <strong>Ward</strong> adil, sekaligus menjaga posisi relatif outlier.",
+      },
+      minmax: {
+        tone: "tone-indigo",
+        html: "<strong>MinMaxScaler (Rentang [0, 1]) — Opsi Pembanding:</strong> Mengubah nilai ke <code>0–1</code>, tetapi <strong>sensitif outlier</strong>: nilai ekstrem Singapura &amp; Indonesia menekan 50% negara lain ke rentang sempit (<code>IQR 0.21–0.25</code>) dan sebarannya tetap tidak seragam (<code>σ = 0.18–0.24</code>).",
+      },
+    };
+    const info = descriptions[scalerMode] || descriptions.raw;
+    box.className = `option-explain-box ${info.tone}`.trim();
+    box.innerHTML = info.html;
+  }
+
+  function renderOutlierView() {
+    const isThree = outlierMode === "3";
+    const list = isThree ? DATA.preprocessing.outliers_3 : DATA.preprocessing.outliers;
+    const thrLabel = isThree ? "|z| &gt; 3" : "|z| &gt; 2.5";
+
+    $("#outlier-count-badge").textContent = `${list.length} Negara`;
+    $("#outlier-col-header").innerHTML = `Fitur Ekstrem (${thrLabel})`;
+
+    $("#outliers-tbody").innerHTML = list
       .map((o) => {
         const extStr = o.extremes
-          .map((e) => `<code>${e.feature.replace("Perceptions of corruption", "Corruption").replace("Freedom to make life choices", "Freedom")}: ${e.z > 0 ? "+" : ""}${e.z}</code>`)
+          .map(
+            (e) =>
+              `<code>${e.feature.replace("Perceptions of corruption", "Corruption").replace("Freedom to make life choices", "Freedom")}: ${e.z > 0 ? "+" : ""}${e.z}</code>`
+          )
           .join(" ");
         return `
           <tr class="${o.is_indonesia ? "row-indonesia" : ""}">
@@ -382,10 +437,16 @@
       })
       .join("");
 
-    // Render real Python preprocessing source code blocks
-    renderPrepCodeBlocks(null);
-
-    $("#btn-run-prep").addEventListener("click", runPreprocessingLive);
+    const box = $("#outlier-desc-box");
+    if (isThree) {
+      box.className = "option-explain-box tone-amber";
+      box.innerHTML =
+        "<strong>Ambang <code>|z| &gt; 3</code> (7 Negara) — Opsi Pembanding:</strong> Aturan klasik <code>3σ</code> terlalu ketat untuk sampel kecil (149 negara): hanya menangkap 7 negara dan <strong>melewatkan 8 kasus ekstrem</strong> seperti <strong>Haiti</strong> (<code>L2 = 5.03</code>, #2) &amp; <strong>Burundi</strong> (<code>L2 = 4.71</code>, #5).";
+    } else {
+      box.className = "option-explain-box tone-teal";
+      box.innerHTML =
+        "<strong>Ambang <code>|z| &gt; 2.5</code> (15 Negara) — Dipakai di Proyek:</strong> Lebih peka untuk sampel kecil 149 negara dan jarak 7 dimensi sekaligus, sehingga kasus ekstrem seperti <strong>Haiti</strong> (#2), <strong>Burundi</strong> (#5), hingga <strong>Indonesia</strong> ikut terpetakan (hanya ditandai, tidak dihapus).";
+    }
   }
 
   function applyFeatureFilterVisual() {
@@ -393,9 +454,9 @@
     $("#btn-toggle-feat-anim").textContent = featFiltered ? "Tampilkan 20 Kolom" : "Filter 11 Kolom";
   }
 
-  function renderPrepCodeBlocks(activeStageId, doneIds) {
+  function renderPrepCodeBlocks(activeStageId, doneIds, customBlocks) {
     const doneSet = new Set(doneIds || []);
-    const blocks = DATA.code.preprocessing;
+    const blocks = customBlocks || DATA.code.preprocessing;
     $("#prep-stage-pills").innerHTML = blocks
       .map((b) => {
         const cls =
@@ -426,26 +487,39 @@
   async function runPreprocessingLive() {
     const btn = $("#btn-run-prep");
     btn.disabled = true;
+    const reqScaler = scalerMode === "minmax" ? "minmax" : "scaled";
+    const reqOutlier = Number(outlierMode);
     $("#prep-run-status").textContent = "Menjalankan 4 fungsi preprocessing di Python...";
     try {
-      const resp = await fetch("/api/run/preprocessing", { method: "POST" });
+      const resp = await fetch("/api/run/preprocessing", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scaler_mode: reqScaler,
+          outlier_threshold: reqOutlier,
+        }),
+      });
       const res = await resp.json();
       const done = [];
       for (const st of res.stages) {
-        renderPrepCodeBlocks(st.id, done);
+        renderPrepCodeBlocks(st.id, done, res.code_blocks);
         $("#prep-run-status").textContent = `[${st.duration_ms} ms] ${st.summary}`;
         if (st.id === "select_features") {
           featFiltered = true;
           applyFeatureFilterVisual();
         } else if (st.id === "standardize_features") {
-          scalerMode = "scaled";
-          $$("[data-scaler-mode]").forEach((b) => b.classList.toggle("active", b.dataset.scalerMode === "scaled"));
-          WHRCharts.renderScalerChart($("#scaler-chart"), DATA.preprocessing.scaler_compare, "scaled");
+          scalerMode = res.scaler_mode || reqScaler;
+          $$("[data-scaler-mode]").forEach((b) =>
+            b.classList.toggle("active", b.dataset.scalerMode === scalerMode)
+          );
+          renderScalerView();
+        } else if (st.id === "detect_outliers") {
+          renderOutlierView();
         }
         await new Promise((r) => setTimeout(r, 650));
         done.push(st.id);
       }
-      renderPrepCodeBlocks(null, done);
+      renderPrepCodeBlocks(null, done, res.code_blocks);
       $("#prep-run-status").textContent = `✓ Selesai dijalankan oleh Python dalam ${res.total_ms} ms (149 × 7 siap clustering).`;
     } catch (err) {
       $("#prep-run-status").textContent = `Gagal menjalankan API: ${err.message}`;
@@ -1135,7 +1209,10 @@
       applyFeatureFilterVisual();
       scalerMode = "raw";
       $$("[data-scaler-mode]").forEach((b) => b.classList.toggle("active", b.dataset.scalerMode === "raw"));
-      WHRCharts.renderScalerChart($("#scaler-chart"), DATA.preprocessing.scaler_compare, "raw");
+      renderScalerView();
+      outlierMode = "2.5";
+      $$("[data-outlier-mode]").forEach((b) => b.classList.toggle("active", b.dataset.outlierMode === "2.5"));
+      renderOutlierView();
       renderPrepCodeBlocks(null, []);
     } else if (currentSlide === 2) {
       flowStep = 0;

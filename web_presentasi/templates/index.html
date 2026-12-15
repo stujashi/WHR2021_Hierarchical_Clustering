@@ -154,20 +154,25 @@
               <div class="chip-grid" id="kept-features-grid"></div>
               <div class="feat-section-label mt-8">11 Kolom Numerik Dikeluarkan (Hover alasan · Klik buka WHR ↗)</div>
               <div class="chip-grid" id="excluded-features-grid"></div>
+              <div class="option-explain-box tone-teal feat-justify-box">
+                <strong>Mengapa hanya 7 fitur utama?</strong> Ketujuhnya adalah <strong>indikator substantif independen</strong> (skor kebahagiaan + 6 pilar sosial-ekonomi) tanpa pengulangan. Sedangkan <strong>11 kolom numerik lain</strong> dibuang agar jarak Euclidean tidak terdistorsi: <strong>3 kolom</strong> ketidakpastian survei (<em>whisker/SE</em>, berisiko menggandakan bobot <code>Ladder score</code>), <strong>1 kolom</strong> konstan (<code>Dystopia = 2.4303</code>, <code>std = 0</code>), dan <strong>7 kolom</strong> dekomposisi linear (<code>Explained by</code> + <code>residual</code> = <code>Ladder score</code>, memicu <em>double counting</em> &amp; multikolinearitas); serta <strong>2 kolom teks</strong> hanya dipakai sebagai label identitas.
+              </div>
             </div>
 
             <div class="card">
               <div class="card-header compact">
                 <div>
-                  <h2 class="card-title">2. Standarisasi <code>StandardScaler</code> (&mu; = 0, &sigma; = 1)</h2>
+                  <h2 class="card-title">2. Standarisasi Data (<code>StandardScaler</code> vs <code>MinMaxScaler</code>)</h2>
                   <p class="card-sub">Menghilangkan ketimpangan skala: <code>Healthy life expectancy</code> std <strong>6.76</strong> vs <code>Freedom</code> std <strong>0.11</strong>.</p>
                 </div>
                 <div class="mini-tabs">
-                  <button type="button" class="mini-tab active" data-scaler-mode="raw">Sebelum (Std Asli)</button>
-                  <button type="button" class="mini-tab" data-scaler-mode="scaled">Sesudah (z-score)</button>
+                  <button type="button" class="mini-tab active" data-scaler-mode="raw">Asli (Std)</button>
+                  <button type="button" class="mini-tab" data-scaler-mode="scaled">StandardScaler</button>
+                  <button type="button" class="mini-tab" data-scaler-mode="minmax">MinMaxScaler</button>
                 </div>
               </div>
               <div id="scaler-chart" class="svg-box-sm"></div>
+              <div id="scaler-desc-box" class="option-explain-box"></div>
             </div>
           </div>
 
@@ -176,10 +181,13 @@
             <div class="card">
               <div class="card-header compact">
                 <div>
-                  <h2 class="card-title">3. Deteksi 15 Outlier (<code>|z| &gt; 2.5</code>) — Sengaja Dipertahankan</h2>
+                  <h2 class="card-title">3. Deteksi Outlier — Sengaja Dipertahankan <span id="outlier-count-badge" class="badge-warn">15 Negara</span></h2>
                   <p class="card-sub">Tidak dihapus agar sensitivitas 5 metode linkage terhadap outlier dapat diuji langsung.</p>
                 </div>
-                <span class="badge-warn">15 Negara</span>
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab active" data-outlier-mode="2.5">|z| &gt; 2.5</button>
+                  <button type="button" class="mini-tab" data-outlier-mode="3">|z| &gt; 3</button>
+                </div>
               </div>
               <div class="table-scroll outlier-scroll">
                 <table class="data-table compact">
@@ -188,12 +196,13 @@
                       <th>Negara</th>
                       <th>Region</th>
                       <th class="num">Norma L2</th>
-                      <th>Fitur Ekstrem (|z| &gt; 2.5)</th>
+                      <th id="outlier-col-header">Fitur Ekstrem (|z| &gt; 2.5)</th>
                     </tr>
                   </thead>
                   <tbody id="outliers-tbody"></tbody>
                 </table>
               </div>
+              <div id="outlier-desc-box" class="option-explain-box"></div>
             </div>
 
             <div class="card code-card">

@@ -45,21 +45,21 @@
   }
 
   /* ========================================================================
-     1. StandardScaler Before vs After Chart (Slide 2)
+     1. StandardScaler vs MinMaxScaler Comparison Chart (Slide 2)
      ======================================================================== */
   function renderScalerChart(container, scalerCompare, mode) {
     container.innerHTML = "";
     const W = 560;
     const H = 212;
     const padL = 148;
-    const padR = 54;
+    const padR = mode === "minmax" ? 116 : 54;
     const padT = 14;
     const padB = 24;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
 
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: "100%" }, container);
-    const maxVal = mode === "raw" ? 7.2 : 1.4;
+    const maxVal = mode === "raw" ? 7.2 : mode === "minmax" ? 0.32 : 1.4;
     const rowH = plotH / scalerCompare.length;
 
     const shortMap = {
@@ -73,7 +73,7 @@
     };
 
     // Gridlines
-    const ticks = mode === "raw" ? [0, 2, 4, 6] : [0, 0.5, 1.0];
+    const ticks = mode === "raw" ? [0, 2, 4, 6] : mode === "minmax" ? [0, 0.1, 0.2, 0.3] : [0, 0.5, 1.0];
     ticks.forEach((t) => {
       const x = padL + (t / maxVal) * plotW;
       el("line", { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: "#E2E8F0", "stroke-dasharray": "3,3" }, svg);
@@ -84,8 +84,11 @@
     scalerCompare.forEach((d, idx) => {
       const y = padT + idx * rowH + 4;
       const barH = Math.max(12, rowH - 8);
-      const val = mode === "raw" ? d.raw_std : d.scaled_std;
+      const val = mode === "raw" ? d.raw_std : mode === "minmax" ? d.minmax_std : d.scaled_std;
       const barW = Math.max(3, (val / maxVal) * plotW);
+
+      const isKeyRaw = d.feature === "Healthy life expectancy" || d.feature === "Freedom to make life choices";
+      const isKeyMinMax = d.feature === "Generosity" || d.feature === "Perceptions of corruption";
 
       const label = el("text", {
         x: padL - 8,
@@ -93,15 +96,19 @@
         "text-anchor": "end",
         fill: "#1E293B",
         "font-size": 11,
-        "font-weight": d.feature === "Healthy life expectancy" || d.feature === "Freedom to make life choices" ? "700" : "500",
+        "font-weight": (mode === "raw" && isKeyRaw) || (mode === "minmax" && isKeyMinMax) ? "700" : "500",
       }, svg);
       label.textContent = shortMap[d.feature] || d.feature;
 
       const fill = mode === "scaled"
         ? "#0F766E"
-        : d.feature === "Healthy life expectancy"
-          ? "#DC2626"
-          : "#2563EB";
+        : mode === "minmax"
+          ? isKeyMinMax
+            ? "#D97706"
+            : "#4F46E5"
+          : d.feature === "Healthy life expectancy"
+            ? "#DC2626"
+            : "#2563EB";
 
       const rect = el("rect", {
         x: padL,
@@ -121,7 +128,11 @@
         "font-size": 11,
         "font-weight": "700",
       }, svg);
-      valTxt.textContent = mode === "raw" ? `σ=${val.toFixed(2)}` : `σ=1.00`;
+      valTxt.textContent = mode === "raw"
+        ? `σ=${val.toFixed(2)}`
+        : mode === "minmax"
+          ? `σ=${val.toFixed(2)} (IQR ${d.minmax_iqr.toFixed(2)})`
+          : `σ=1.00`;
     });
 
     const axisNote = el("text", {
@@ -132,7 +143,11 @@
       "font-size": 10,
       "font-weight": "600",
     }, svg);
-    axisNote.textContent = mode === "raw" ? "Standar Deviasi Asli (Skala Timpang)" : "Standar Deviasi Setelah StandardScaler (Setara)";
+    axisNote.textContent = mode === "raw"
+      ? "Standar Deviasi Asli (Skala Timpang)"
+      : mode === "minmax"
+        ? "Standar Deviasi MinMaxScaler [0, 1] (Tidak Seragam & Tertekan Outlier)"
+        : "Standar Deviasi Setelah StandardScaler (Setara)";
   }
 
   /* ========================================================================

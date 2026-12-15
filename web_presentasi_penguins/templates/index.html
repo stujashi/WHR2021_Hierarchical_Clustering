@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Presentasi Interaktif — Pengaruh Metode Linkage (Palmer Penguins)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-titles">
+          <div id="slide-kicker" class="slide-kicker">Bagian 1 · Sumber Data Mentah &amp; Inspeksi</div>
+          <h1 id="slide-heading" class="slide-heading">Memuat komputasi Python...</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="slide-dots" id="slide-dots" aria-label="Navigasi Slide"></nav>
+        <div class="slide-counter" id="slide-counter">1 / 5</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 20%"></div>
+      </div>
+    </header>
+
+    <!-- Main Slide Stage -->
+    <main class="stage" id="stage">
+      <!-- ==================== SLIDE 1 ==================== -->
+      <section class="slide active" data-slide="0"
+        data-kicker="Bagian 1 · Sumber Data Mentah & Inspeksi"
+        data-title="Pengaruh Metode Linkage pada Agglomerative Hierarchical Clustering">
+
+        <div class="hero-strip">
+          <div class="hero-copy">
+            <div class="hero-tag-row">
+              <div class="pill-tag">Palmer Penguins · 100% Lokal &amp; Offline</div>
+              <a class="hero-ext-link" href="https://allisonhorst.github.io/palmerpenguins/" target="_blank" rel="noopener noreferrer">Sumber Resmi: palmerpenguins ↗</a>
+            </div>
+            <p class="lead-text">
+              Menguji pengaruh <strong>5 metode linkage</strong> (<code>single</code>, <code>complete</code>, <code>average</code>, <code>centroid</code>, <code>ward</code>) dengan jarak <strong>Euclidean</strong> pada <strong>333 penguin lengkap</strong> (3 spesies Antartika) menggunakan <strong>4 fitur pengukuran tubuh langsung</strong> tanpa penyaringan fitur redundan.
+            </p>
+          </div>
+          <div class="meta-cards" id="s1-meta-cards"></div>
+        </div>
+
+        <div class="grid-2-uneven mt-12">
+          <!-- Left: Interactive Raw Data Table -->
+          <div class="card flex-col">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Data Penguin Lengkap: <code>penguins_raw.csv</code> (333 Baris Bersih)</h2>
+                <p class="card-sub">10 baris pertama tampil bertahap; cari atau filter spesies untuk melihat seluruh 333 penguin.</p>
+              </div>
+              <div class="table-controls">
+                <input type="text" id="raw-search" class="input-search" placeholder="Cari spesies / pulau..." autocomplete="off">
+                <button type="button" class="btn-chip" data-sp-filter="Adelie">Adelie</button>
+                <button type="button" class="btn-chip" data-sp-filter="Gentoo">Gentoo</button>
+                <button type="button" class="btn-chip" data-sp-filter="Chinstrap">Chinstrap</button>
+                <button type="button" id="btn-show-all-raw" class="btn-chip">Tampilkan 333</button>
+              </div>
+            </div>
+            <div class="table-scroll tall-scroll" id="raw-table-wrap">
+              <table class="data-table" id="raw-table">
+                <thead>
+                  <tr>
+                    <th class="num">#</th>
+                    <th>Species</th>
+                    <th>Island</th>
+                    <th>Sex</th>
+                    <th class="num">Bill Length (mm)</th>
+                    <th class="num">Bill Depth (mm)</th>
+                    <th class="num">Flipper (mm)</th>
+                    <th class="num">Body Mass (g)</th>
+                  </tr>
+                </thead>
+                <tbody id="raw-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-footer" id="raw-table-footer">Menampilkan 0 / 333 penguin</div>
+          </div>
+
+          <!-- Right: df.describe / df.info + Cara Membaca 4 Indikator -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header compact">
+                <h2 class="card-title">Inspeksi Data Mentah</h2>
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab active" data-s1-tab="describe">df.describe()</button>
+                  <button type="button" class="mini-tab" data-s1-tab="info">df.info() Mentah</button>
+                </div>
+              </div>
+              <div id="s1-tab-describe" class="table-scroll compact-scroll">
+                <table class="data-table compact" id="describe-table">
+                  <thead>
+                    <tr>
+                      <th>Fitur (4 Numerik)</th>
+                      <th class="num">Mean</th>
+                      <th class="num">Std</th>
+                      <th class="num">Min</th>
+                      <th class="num">Max</th>
+                    </tr>
+                  </thead>
+                  <tbody id="describe-tbody"></tbody>
+                </table>
+              </div>
+              <pre id="s1-tab-info" class="info-pre hidden"></pre>
+            </div>
+
+            <div class="card callout-card info">
+              <h3 class="callout-title">Cara Membaca 4 Fitur Numerik Penguin</h3>
+              <ul class="reading-list">
+                <li><strong>Bill Length (mm)</strong>: panjang paruh/culmen (<code>32.1–59.6 mm</code>, <code>std = 5.47</code>).</li>
+                <li><strong>Bill Depth (mm)</strong>: tebal/kedalaman paruh (<code>13.1–21.5 mm</code>, <code>std = 1.97</code> — skala terkecil).</li>
+                <li><strong>Flipper Length (mm)</strong>: panjang sirip renang (<code>172–231 mm</code>, <code>std = 14.02</code>).</li>
+                <li><strong>Body Mass (g)</strong>: massa tubuh penguin (<code>2700–6300 g</code>, <span class="hl-red">std = 805.22 — ~409× lebih besar dari Bill Depth</span>).</li>
+                <li><strong>Label Evaluasi</strong>: <code>species</code> (146 Adelie, 119 Gentoo, 68 Chinstrap), <code>island</code>, dan <code>sex</code> tidak ikut dihitung jaraknya.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-path-bar">
+          <span class="spb-label">Path Data Terkait:</span>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_raw.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_raw.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_minmax.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_minmax.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/analysis_engine.py</a>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 2 ==================== -->
+      <section class="slide" data-slide="1"
+        data-kicker="Bagian 2 · Preprocessing, MinMaxScaler & Outlier"
+        data-title="Langkah Preprocessing Data (Python)">
+
+        <div class="grid-2-equal">
+          <!-- Left Column: Direct Features + MinMaxScaler -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title">1. Fitur Langsung Siap Pakai (4 Numerik + 3 Label)</h2>
+                  <p class="card-sub">Seluruh fitur numerik langsung digunakan tanpa perlu membuang kolom redundan.</p>
+                </div>
+                <span class="badge-ok">0 Fitur Dibuang</span>
+              </div>
+              <div class="feat-section-label">4 Fitur Numerik — Semua Masuk Clustering (Klik buka dokumentasi ↗)</div>
+              <div class="chip-grid" id="kept-features-grid"></div>
+              <div class="feat-section-label mt-8">3 Kolom Kategori — Disimpan Hanya Sebagai Label Identitas &amp; Evaluasi</div>
+              <div class="chip-grid" id="id-features-grid"></div>
+              <div class="option-explain-box tone-teal feat-justify-box">
+                <strong>Mengapa langsung 4 fitur tanpa penyaringan rumit?</strong> Keempat fitur pengukuran fisik penguin bersifat <strong>independen &amp; non-redundan</strong> (tidak ada kolom <em>error/whisker</em>, nilai konstan, maupun dekomposisi linear). Pembersihan cukup dilakukan dengan <code>dropna()</code> untuk membuang <strong>11 baris tak lengkap</strong> (<code>344 → 333 penguin</code>, 0 duplikat), sedangkan <code>species</code> dipisah agar clustering tetap murni <em>unsupervised</em>.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title">2. Normalisasi Data (<code>MinMaxScaler</code> vs <code>StandardScaler</code>)</h2>
+                  <p class="card-sub">Menghilangkan ketimpangan skala: <code>body_mass_g</code> std <strong>805.22</strong> vs <code>bill_depth_mm</code> std <strong>1.97</strong> (~409×).</p>
+                </div>
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab" data-scaler-mode="raw">Asli (Std)</button>
+                  <button type="button" class="mini-tab active" data-scaler-mode="minmax">MinMaxScaler</button>
+                  <button type="button" class="mini-tab" data-scaler-mode="scaled">StandardScaler</button>
+                </div>
+              </div>
+              <div id="scaler-chart" class="svg-box-sm"></div>
+              <div id="scaler-desc-box" class="option-explain-box"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Outliers + Real Python Code Execution -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title">3. Deteksi Outlier (Diagnostik) <span id="outlier-count-badge" class="badge-ok">0 Penguin</span></h2>
+                  <p class="card-sub">Memverifikasi keamanan <code>MinMaxScaler [0, 1]</code> terhadap kemungkinan nilai ekstrem.</p>
+                </div>
+                <div class="mini-tabs">
+                  <button type="button" class="mini-tab active" data-outlier-mode="3">|z| &gt; 3</button>
+                  <button type="button" class="mini-tab" data-outlier-mode="2.5">|z| &gt; 2.5</button>
+                </div>
+              </div>
+              <div class="table-scroll outlier-scroll">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Penguin</th>
+                      <th>Island / Sex</th>
+                      <th class="num">Norma L2</th>
+                      <th id="outlier-col-header">Fitur Ekstrem (|z| &gt; 3)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="outliers-tbody"></tbody>
+                </table>
+              </div>
+              <div id="outlier-desc-box" class="option-explain-box"></div>
+            </div>
+
+            <div class="card code-card">
+              <div class="card-header compact">
+                <div>
+                  <h2 class="card-title">Eksekusi Python</h2>
+                  <p class="card-sub" id="prep-run-status">Klik tombol untuk menjalankan ulang 4 tahap preprocessing di server Flask.</p>
+                </div>
+                <button type="button" id="btn-run-prep" class="btn-primary btn-sm">▶ Run Preprocessing (Python)</button>
+              </div>
+              <div class="stage-pills" id="prep-stage-pills"></div>
+              <div class="code-viewer" id="prep-code-viewer"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="slide-path-bar">
+          <span class="spb-label">Path Data Terkait:</span>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_raw.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_raw.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_minmax.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_minmax.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/analysis_engine.py</a>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 3 ==================== -->
+      <section class="slide" data-slide="2"
+        data-kicker="Bagian 3 · Konsep Algoritma & 5 Kriteria Linkage"
+        data-title="Agglomerative Hierarchical Clustering & 5 Metode Linkage">
+
+        <div class="card flow-card">
+          <div class="card-header compact">
+            <div>
+              <h2 class="card-title">Alur Bottom-Up Agglomerative Clustering (Jarak Euclidean)</h2>
+              <p class="card-sub">Satu algoritma, 5 cara mendefinisikan jarak antar cluster — jarak <strong>Euclidean</strong> wajib secara matematis untuk <code>ward</code> dan <code>centroid</code>.</p>
+            </div>
+            <span class="badge-info">333 Penguin → 332 Langkah Merge → 1 Pohon</span>
+          </div>
+          <div class="flow-steps" id="s3-flow-steps">
+            <div class="flow-step active" data-step="0">
+              <div class="flow-num">1</div>
+              <div class="flow-title">Inisialisasi</div>
+              <div class="flow-desc">Setiap penguin menjadi 1 cluster tunggal (<strong>333 cluster</strong>).</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="1">
+              <div class="flow-num">2</div>
+              <div class="flow-title">Matriks Jarak Euclidean</div>
+              <div class="flow-desc">Hitung jarak berpasangan pada 4 fitur <code>MinMaxScaler [0, 1]</code> (<code>pdist</code>).</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="2">
+              <div class="flow-num">3</div>
+              <div class="flow-title">Gabung &amp; Update Linkage</div>
+              <div class="flow-desc">Gabung 2 cluster terdekat, hitung ulang jarak dengan kriteria linkage.</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step" data-step="3">
+              <div class="flow-num">4</div>
+              <div class="flow-title">Potong Dendrogram</div>
+              <div class="flow-desc">Ulangi 332× hingga 1 pohon, lalu potong di <strong>k = 3</strong> (3 spesies) &amp; <strong>k = 4</strong>.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="linkage-cards-grid mt-12">
+          <article class="linkage-card" data-method="single">
+            <div class="lc-head">
+              <span class="lc-tag">1</span>
+              <h3>Single Linkage</h3>
+              <span class="lc-sub">Minimum</span>
+            </div>
+            <div class="lc-formula">D(A, B) = min { d(x, y) : x &isin; A, y &isin; B }</div>
+            <p class="lc-pro"><strong>Kelebihan:</strong> Dapat menemukan cluster memanjang / bentuk tidak beraturan.</p>
+            <p class="lc-con"><strong>Kelemahan:</strong> Rentan <em>chaining effect</em> &amp; menyisakan singleton meski outlier tipis.</p>
+          </article>
+
+          <article class="linkage-card" data-method="complete">
+            <div class="lc-head">
+              <span class="lc-tag">2</span>
+              <h3>Complete Linkage</h3>
+              <span class="lc-sub">Maximum</span>
+            </div>
+            <div class="lc-formula">D(A, B) = max { d(x, y) : x &isin; A, y &isin; B }</div>
+            <p class="lc-pro"><strong>Kelebihan:</strong> Menghasilkan cluster kompak, 0 singleton &amp; bebas chaining.</p>
+            <p class="lc-con"><strong>Kelemahan:</strong> Cenderung membelah kelompok besar berdasarkan titik terjauh.</p>
+          </article>
+
+          <article class="linkage-card" data-method="average">
+            <div class="lc-head">
+              <span class="lc-tag">3</span>
+              <h3>Average Linkage</h3>
+              <span class="lc-sub">UPGMA</span>
+            </div>
+            <div class="lc-formula">D(A, B) = (1 / |A||B|) &Sigma; d(x, y)</div>
+            <p class="lc-pro"><strong>Kelebihan:</strong> Kompromi seimbang; <em>cophenetic correlation</em> tertinggi pada Penguins (<code>0.8579</code>).</p>
+            <p class="lc-con"><strong>Kelemahan:</strong> Pada <code>k = 3</code> masih menyisakan sub-cluster kecil (4 penguin).</p>
+          </article>
+
+          <article class="linkage-card" data-method="centroid">
+            <div class="lc-head">
+              <span class="lc-tag">4</span>
+              <h3>Centroid Linkage</h3>
+              <span class="lc-sub">Geometric Mean</span>
+            </div>
+            <div class="lc-formula">D(A, B) = || &mu;<sub>A</sub> &minus; &mu;<sub>B</sub> ||<sub>2</sub></div>
+            <p class="lc-pro"><strong>Kelebihan:</strong> Geometris intuitif; <em>cophenetic</em> tinggi (<code>0.8571</code>).</p>
+            <p class="lc-con"><strong>Kelemahan:</strong> <strong>Non-monotonic (23 inversi)</strong> saat centroid bergeser &amp; memicu singleton.</p>
+          </article>
+
+          <article class="linkage-card featured" data-method="ward">
+            <div class="lc-head">
+              <span class="lc-tag">5</span>
+              <h3>Ward's Linkage</h3>
+              <span class="lc-sub">Min. Variance</span>
+            </div>
+            <div class="lc-formula">&Delta;SSE = (|A||B| / (|A|+|B|)) || &mu;<sub>A</sub> &minus; &mu;<sub>B</sub> ||<sup>2</sup></div>
+            <p class="lc-pro"><strong>Kelebihan:</strong> 0 singleton, paling seimbang, &amp; merekonstruksi 3 spesies hingga <strong>ARI = 0.9434</strong>.</p>
+            <p class="lc-con"><strong>Kelemahan:</strong> Wajib jarak Euclidean &amp; cenderung membentuk cluster sferis.</p>
+          </article>
+        </div>
+
+        <div class="card callout-card neutral mt-12">
+          <div class="callout-inline">
+            <strong>Transisi ke Slide 4:</strong> Klik metode mana saja pada kartu di atas atau lanjut ke slide berikutnya untuk melihat <strong>animasi dendrogram nyata</strong> dari <code>scipy.cluster.hierarchy.linkage</code>.
+          </div>
+        </div>
+
+        <div class="slide-path-bar">
+          <span class="spb-label">Path Referensi &amp; Kode:</span>
+          <a class="path-link" href="/view?path=Clustering%20Semester%20Ganjil%202024%202025.pdf&amp;page=43" target="_blank" rel="noopener noreferrer">Clustering Semester Ganjil 2024 2025.pdf (hal. 43–51)</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_minmax.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_minmax.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/analysis_engine.py</a>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 4 ==================== -->
+      <section class="slide" data-slide="3"
+        data-kicker="Bagian 4 · Dendrogram Interaktif & Non-Monotonic Centroid"
+        data-title="Dendrogram Interaktif: Merge demi Merge & Tampilan 2×3">
+
+        <!-- Control Toolbar -->
+        <div class="toolbar-card">
+          <div class="toolbar-group">
+            <span class="toolbar-label">Metode:</span>
+            <div class="seg-tabs" id="dendro-method-tabs">
+              <button type="button" class="seg-tab" data-method="single">Single</button>
+              <button type="button" class="seg-tab" data-method="complete">Complete</button>
+              <button type="button" class="seg-tab" data-method="average">Average</button>
+              <button type="button" class="seg-tab" data-method="centroid">Centroid</button>
+              <button type="button" class="seg-tab active" data-method="ward">Ward</button>
+            </div>
+            <button type="button" id="btn-toggle-2x3" class="btn-outline btn-sm">Tampilan 2×3 (5 Dendrogram)</button>
+          </div>
+
+          <div class="toolbar-group" id="dendro-single-controls">
+            <span class="toolbar-label">Mode:</span>
+            <div class="mini-tabs">
+              <button type="button" class="mini-tab active" data-anim-mode="focus">Fokus (15 Merge Akhir)</button>
+              <button type="button" class="mini-tab" data-anim-mode="full">Penuh (1→332)</button>
+            </div>
+
+            <span class="toolbar-label">Cut k:</span>
+            <button type="button" class="btn-cut btn-cut-3 active" data-cut-k="3">k = 3</button>
+            <button type="button" class="btn-cut btn-cut-4" data-cut-k="4">k = 4</button>
+            <input type="range" id="dendro-k-slider" min="2" max="6" value="3" class="slider-sm">
+            <span id="dendro-k-val" class="k-pill">k=3</span>
+
+            <span class="toolbar-label">Kecepatan:</span>
+            <input type="range" id="dendro-speed" min="1" max="10" value="5" class="slider-xs">
+          </div>
+        </div>
+
+        <!-- Single Dendrogram View -->
+        <div id="dendro-single-view" class="grid-dendro mt-10">
+          <div class="card flex-col">
+            <div class="dendro-status-bar">
+              <div class="dendro-badges">
+                <span id="dendro-coph-badge" class="badge-info">Cophenetic r = -</span>
+                <span id="dendro-mono-badge" class="badge-ok">Monotonic</span>
+                <span id="dendro-ari-badge" class="badge-info">ARI Spesies = -</span>
+                <span id="dendro-step-badge" class="badge-neutral">Merge 332 / 332</span>
+              </div>
+              <div id="dendro-sizes-bar" class="cluster-pills"></div>
+            </div>
+            <div id="dendro-svg-wrap" class="dendro-canvas"></div>
+            <div class="dendro-legend-row">
+              <span><strong>Cara Membaca:</strong> Sumbu X = 333 penguin · Sumbu Y = jarak Euclidean pada skala <code>[0, 1]</code> · Garis horizontal = batas potong <em>k</em> (<code>k = 3</code> sesuai 3 spesies alami).</span>
+              <span class="legend-hint">Hover titik merge untuk komposisi spesies.</span>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Live Merge Info + Python Code Runner -->
+          <div class="stack-col">
+            <div class="card compact-card">
+              <h3 class="card-title">Detail Merge Aktif</h3>
+              <div id="dendro-merge-detail" class="merge-detail-box">
+                Arahkan kursor ke node merge atau tekan <strong>Play</strong> untuk melihat proses penggabungan.
+              </div>
+            </div>
+
+            <div class="card code-card flex-grow">
+              <div class="card-header compact">
+                <div>
+                  <h3 class="card-title">Live Kode Python (<code>SciPy</code>)</h3>
+                  <p class="card-sub" id="linkage-run-status">Kode identik dengan fungsi backend.</p>
+                </div>
+                <button type="button" id="btn-run-linkage" class="btn-primary btn-sm">▶ Run Linkage (Python)</button>
+              </div>
+              <div class="stage-pills" id="linkage-stage-pills"></div>
+              <div class="code-viewer code-tall" id="linkage-code-viewer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2x3 Grid View (Hidden by default) -->
+        <div id="dendro-grid-view" class="card mt-10 hidden">
+          <div class="card-header compact">
+            <div>
+              <h2 class="card-title">Perbandingan 2×3: 5 Dendrogram Metode Linkage + Cophenetic vs Silhouette</h2>
+              <p class="card-sub">Klik salah satu panel dendrogram untuk masuk ke mode inspeksi interaktif metode tersebut.</p>
+            </div>
+            <button type="button" id="btn-back-single" class="btn-chip">Kembali ke Mode Tunggal</button>
+          </div>
+          <div id="dendro-2x3-container" class="dendro-2x3-grid"></div>
+        </div>
+
+        <div class="slide-path-bar">
+          <span class="spb-label">Path Data &amp; Referensi:</span>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_minmax.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_minmax.csv</a>
+          <a class="path-link" href="/view?path=Clustering%20Semester%20Ganjil%202024%202025.pdf&amp;page=52" target="_blank" rel="noopener noreferrer">Clustering Semester Ganjil 2024 2025.pdf (hal. 52–57)</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/analysis_engine.py</a>
+        </div>
+      </section>
+
+      <!-- ==================== SLIDE 5 (KESIMPULAN SLIDE 1–4) ==================== -->
+      <section class="slide" data-slide="4"
+        data-kicker="Bagian 5 · Ringkasan & Sintesis Alur Kerja (Slide 1–4)"
+        data-title="Kesimpulan Slide 1–4: Palmer Penguins + MinMaxScaler hingga 5 Dendrogram">
+
+        <div class="summary-14-grid" id="s5-summary-grid"></div>
+
+        <div class="card take-home-banner mt-12">
+          <div class="take-home-left">
+            <div class="pill-tag">Benang Merah Slide 1–4</div>
+            <h3>4 Fitur Langsung Siap Pakai + <code>MinMaxScaler</code> + <code>Ward (k = 3)</code> Merekonstruksi 3 Spesies Secara Akurat</h3>
+            <p id="s5-synthesis-text">
+              Dari 333 penguin lengkap (Slide 1), keempat fitur pengukuran fisik dapat langsung dinormalisasi dengan <code>MinMaxScaler [0, 1]</code> tanpa penyaringan fitur redundan karena <strong>0 outlier ekstrem di <code>|z| &gt; 3</code></strong> (Slide 2). Melalui 332 langkah penggabungan Euclidean (Slide 3), dendrogram (Slide 4) membuktikan <code>Centroid</code> mengalami 23 inversi, <code>Single</code> &amp; <code>Centroid</code> terjebak 1 singleton, sedangkan <strong><code>Ward (k = 3)</code></strong> menghasilkan 0 singleton dan kecocokan spesies tertinggi (<strong>ARI = 0.9434</strong>).
+            </p>
+          </div>
+          <div class="take-home-right">
+            <button type="button" id="btn-s5-back-1" class="btn-outline">Ulangi dari Slide 1</button>
+            <button type="button" id="btn-s5-back-4" class="btn-primary">Buka Dendrogram (Slide 4)</button>
+          </div>
+        </div>
+
+        <div class="slide-path-bar">
+          <span class="spb-label">Path Artefak Slide 1–4:</span>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_raw.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_raw.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/data/penguins_minmax.csv" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/data/penguins_minmax.csv</a>
+          <a class="path-link" href="/view?path=web_presentasi_penguins/analysis_engine.py" target="_blank" rel="noopener noreferrer">web_presentasi_penguins/analysis_engine.py</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Shared Tooltip -->
+    <div id="floating-tooltip" class="floating-tooltip hidden" role="tooltip"></div>
+
+    <!-- Bottom Navigation Dock -->
+    <footer class="dock">
+      <div class="dock-left">
+        <span class="shortcut-hint"><kbd>←</kbd> <kbd>→</kbd> Pindah Slide</span>
+        <span class="shortcut-hint"><kbd>Spasi</kbd> Play / Pause Animasi</span>
+      </div>
+
+      <div class="dock-center">
+        <button type="button" id="btn-prev" class="btn-nav">← Prev</button>
+        <button type="button" id="btn-play" class="btn-nav btn-accent">▶ Play</button>
+        <button type="button" id="btn-reset" class="btn-nav">↺ Reset</button>
+        <button type="button" id="btn-next" class="btn-nav btn-dark">Next →</button>
+      </div>
+
+      <div class="dock-right">
+        <span id="offline-indicator" class="offline-pill">● Lokal &amp; Offline · Palmer Penguins Python</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/highlighter.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

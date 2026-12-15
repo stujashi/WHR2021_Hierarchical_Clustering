@@ -308,7 +308,15 @@ def api_linkage_method(method: str):
 @app.route("/api/run/preprocessing", methods=["POST"])
 def api_run_preprocessing():
     """Jalankan ulang 4 tahap preprocessing Python secara nyata."""
-    result = engine.run_preprocessing_live()
+    body = request.get_json(silent=True) or {}
+    scaler_mode = str(body.get("scaler_mode", "scaled")).lower()
+    try:
+        outlier_threshold = float(body.get("outlier_threshold", 2.5))
+    except (TypeError, ValueError):
+        outlier_threshold = 2.5
+    result = engine.run_preprocessing_live(
+        scaler_mode=scaler_mode, outlier_threshold=outlier_threshold
+    )
     return jsonify(result)
 
 

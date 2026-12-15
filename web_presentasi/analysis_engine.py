@@ -29,7 +29,7 @@ from scipy.cluster.hierarchy import (
 from scipy.spatial.distance import pdist
 from sklearn.decomposition import PCA
 from sklearn.metrics import davies_bouldin_score, silhouette_score
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 RANDOM_STATE = 42
 np.random.seed(RANDOM_STATE)
@@ -198,12 +198,11 @@ FEATURE_WHR_LINKS: dict[str, dict[str, str]] = {
     # 2 kolom label
     "Country name": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "Country and territory names often change",
-            "standard for all country names",
-            anchor="how-are-the-country-names-chosen",
+            WHR_2021_CH2_URL,
+            "The figure covers 149 countries",
+            "averaging period",
         ),
-        "source": "WHR FAQ — Standar Nama Negara (UN M49)",
+        "source": "WHR 2021 Bab 2 — Cakupan 149 Negara (Figure 2.1)",
     },
     "Regional indicator": {
         "url": _whr_text_url(
@@ -224,21 +223,19 @@ FEATURE_WHR_LINKS: dict[str, dict[str, str]] = {
     },
     "upperwhisker": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "The confidence intervals shown by horizontal lines",
-            "population mean being located",
-            anchor="what-are-the-confidence-intervals-shown-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The total sample sizes are reported in Statistical Appendix 1",
+            "tighter for countries with larger samples",
         ),
-        "source": "WHR FAQ — Confidence Intervals (Whiskers) Figure 2.1",
+        "source": "WHR Bab 2 — Confidence Intervals (Whiskers) Figure 2.1",
     },
     "lowerwhisker": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "The confidence intervals shown by horizontal lines",
-            "population mean being located",
-            anchor="what-are-the-confidence-intervals-shown-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The total sample sizes are reported in Statistical Appendix 1",
+            "tighter for countries with larger samples",
         ),
-        "source": "WHR FAQ — Confidence Intervals (Whiskers) Figure 2.1",
+        "source": "WHR Bab 2 — Confidence Intervals (Whiskers) Figure 2.1",
     },
     "Ladder score in Dystopia": {
         "url": _whr_text_url(
@@ -250,66 +247,59 @@ FEATURE_WHR_LINKS: dict[str, dict[str, str]] = {
     },
     "Explained by: Log GDP per capita": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "They are calculated by multiplying the average national score",
-            "first equation of Table 2.1",
-            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The first six sub-bars show how much each of the six key variables",
+            "used in Table 2.1",
         ),
-        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+        "source": "WHR Bab 2 — Cara Menghitung Sub-bars (Explained by)",
     },
     "Explained by: Social support": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "They are calculated by multiplying the average national score",
-            "first equation of Table 2.1",
-            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The first six sub-bars show how much each of the six key variables",
+            "used in Table 2.1",
         ),
-        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+        "source": "WHR Bab 2 — Cara Menghitung Sub-bars (Explained by)",
     },
     "Explained by: Healthy life expectancy": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "we calculate the number of years by which healthy life expectancy",
-            "lowest life expectancy",
-            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+            WHR_2022_CH2_URL,
+            "Taking the example of healthy life expectancy",
+            "international ladder differences",
         ),
-        "source": "WHR FAQ — Contoh Sub-bar Healthy life expectancy",
+        "source": "WHR Bab 2 — Contoh Perhitungan Sub-bar Healthy life expectancy",
     },
     "Explained by: Freedom to make life choices": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "They are calculated by multiplying the average national score",
-            "first equation of Table 2.1",
-            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The colour-coded sub-bars in each country row",
+            "generosity, and corruption",
         ),
-        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+        "source": "WHR Bab 2 — Penjelasan Sub-bars 6 Faktor",
     },
     "Explained by: Generosity": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "They are calculated by multiplying the average national score",
-            "first equation of Table 2.1",
-            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The colour-coded sub-bars in each country row",
+            "generosity, and corruption",
         ),
-        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+        "source": "WHR Bab 2 — Penjelasan Sub-bars 6 Faktor",
     },
     "Explained by: Perceptions of corruption": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "They are calculated by multiplying the average national score",
-            "first equation of Table 2.1",
-            anchor="how-do-you-calculate-the-sub-bars-in-figure-21",
+            WHR_2022_CH2_URL,
+            "The colour-coded sub-bars in each country row",
+            "generosity, and corruption",
         ),
-        "source": "WHR FAQ — Cara Menghitung Sub-bars (Explained by)",
+        "source": "WHR Bab 2 — Penjelasan Sub-bars 6 Faktor",
     },
     "Dystopia + residual": {
         "url": _whr_text_url(
-            WHR_FAQ_URL,
-            "The difference between the combined six factors",
-            "residual",
-            anchor="what-are-the-residuals",
+            WHR_2021_CH2_URL,
+            "The final bar includes two elements",
+            "on which the rankings are based",
         ),
-        "source": "WHR FAQ — Penjelasan Dystopia + Residual",
+        "source": "WHR 2021 Bab 2 — Penjelasan Dystopia + Residual",
     },
 }
 
@@ -347,13 +337,22 @@ def standardize_features(df_feat: pd.DataFrame) -> np.ndarray:
     return X_scaled
 
 
-def detect_outliers(df: pd.DataFrame, X_scaled: np.ndarray) -> pd.DataFrame:
-    """Tahap 4: Deteksi negara outlier (|z| > 2.5) — ditandai, tidak dihapus."""
+def standardize_minmax(df_feat: pd.DataFrame) -> np.ndarray:
+    """Tahap 3 (Pembanding): Normalisasi Min-Max ke rentang [0, 1] dengan MinMaxScaler."""
+    scaler = MinMaxScaler()
+    X_minmax = scaler.fit_transform(df_feat)
+    return X_minmax
+
+
+def detect_outliers(
+    df: pd.DataFrame, X_scaled: np.ndarray, threshold: float = 2.5
+) -> pd.DataFrame:
+    """Tahap 4: Deteksi negara outlier (|z| > threshold) — ditandai, tidak dihapus."""
     z_df = pd.DataFrame(X_scaled, columns=FEATURES)
     z_df["Country name"] = df["Country name"].values
     z_df["Regional indicator"] = df["Regional indicator"].values
     z_df["l2_norm"] = np.linalg.norm(X_scaled, axis=1)
-    mask = (z_df[FEATURES].abs() > 2.5).any(axis=1)
+    mask = (z_df[FEATURES].abs() > threshold).any(axis=1)
     return z_df[mask].sort_values("l2_norm", ascending=False).reset_index(drop=True)
 
 
@@ -415,7 +414,9 @@ class WHRAnalysisEngine:
         self.quality = check_quality(self.df)
         self.df_feat = select_features(self.df)
         self.X_scaled = standardize_features(self.df_feat)
-        self.outliers_df = detect_outliers(self.df, self.X_scaled)
+        self.X_minmax = standardize_minmax(self.df_feat)
+        self.outliers_df = detect_outliers(self.df, self.X_scaled, threshold=2.5)
+        self.outliers_df_3 = detect_outliers(self.df, self.X_scaled, threshold=3.0)
         self.pca_raw = compute_pca_projection(self.X_scaled)
 
         # Precompute 5 metode linkage untuk k = 2..6
@@ -579,8 +580,13 @@ class WHRAnalysisEngine:
             "cuts": cuts,
         }
 
-    def get_source_code_blocks(self) -> dict[str, Any]:
+    def get_source_code_blocks(
+        self, scaler_mode: str = "scaled", outlier_threshold: float = 2.5
+    ) -> dict[str, Any]:
         """Ambil kode sumber Python nyata langsung dari modul ini via inspect."""
+        is_minmax = scaler_mode == "minmax"
+        thr_label = "3" if float(outlier_threshold) >= 3.0 else "2.5"
+        n_out = len(self.outliers_df_3) if float(outlier_threshold) >= 3.0 else len(self.outliers_df)
         prep_blocks = [
             {
                 "id": "check_quality",
@@ -594,12 +600,12 @@ class WHRAnalysisEngine:
             },
             {
                 "id": "standardize_features",
-                "title": "3. Standarisasi StandardScaler",
-                "code": inspect.getsource(standardize_features),
+                "title": "3. Normalisasi MinMaxScaler [0, 1]" if is_minmax else "3. Standarisasi StandardScaler",
+                "code": inspect.getsource(standardize_minmax if is_minmax else standardize_features),
             },
             {
                 "id": "detect_outliers",
-                "title": "4. Deteksi 15 Outlier (|z| > 2.5)",
+                "title": f"4. Deteksi {n_out} Outlier (|z| > {thr_label})",
                 "code": inspect.getsource(detect_outliers),
             },
         ]
@@ -612,20 +618,39 @@ class WHRAnalysisEngine:
             "pca": pca_code,
         }
 
-    def run_preprocessing_live(self) -> dict[str, Any]:
+    def run_preprocessing_live(
+        self, scaler_mode: str = "scaled", outlier_threshold: float = 2.5
+    ) -> dict[str, Any]:
         """Jalankan ulang 4 tahap preprocessing secara nyata & ukur durasi eksekusi."""
+        mode = "minmax" if scaler_mode == "minmax" else "scaled"
+        thr = 3.0 if float(outlier_threshold) >= 3.0 else 2.5
+        thr_label = "3" if thr >= 3.0 else "2.5"
+
         t0 = time.perf_counter()
         q = check_quality(self.df)
         t1 = time.perf_counter()
         df_f = select_features(self.df)
         t2 = time.perf_counter()
-        X_s = standardize_features(df_f)
+        X_z = standardize_features(df_f)
+        if mode == "minmax":
+            X_mm = standardize_minmax(df_f)
+            scaler_summary = (
+                f"MinMaxScaler [0, 1] selesai: min={X_mm.min():.2f}, "
+                f"max={X_mm.max():.2f}, std rata-rata={X_mm.std(axis=0).mean():.4f}"
+            )
+        else:
+            scaler_summary = (
+                f"StandardScaler selesai: mean={X_z.mean():.4f}, "
+                f"std={X_z.std():.4f}"
+            )
         t3 = time.perf_counter()
-        out_df = detect_outliers(self.df, X_s)
+        out_df = detect_outliers(self.df, X_z, threshold=thr)
         t4 = time.perf_counter()
 
         return {
             "status": "ok",
+            "scaler_mode": mode,
+            "outlier_threshold": thr,
             "total_ms": round((t4 - t0) * 1000, 2),
             "stages": [
                 {
@@ -644,18 +669,17 @@ class WHRAnalysisEngine:
                 {
                     "id": "standardize_features",
                     "duration_ms": round((t3 - t2) * 1000, 2),
-                    "summary": (
-                        f"StandardScaler selesai: mean={X_s.mean():.4f}, "
-                        f"std={X_s.std():.4f}"
-                    ),
+                    "summary": scaler_summary,
                 },
                 {
                     "id": "detect_outliers",
                     "duration_ms": round((t4 - t3) * 1000, 2),
-                    "summary": f"{len(out_df)} negara outlier (|z| > 2.5) terdeteksi & dipertahankan",
+                    "summary": f"{len(out_df)} negara outlier (|z| > {thr_label}) terdeteksi & dipertahankan",
                 },
             ],
-            "code_blocks": self.get_source_code_blocks()["preprocessing"],
+            "code_blocks": self.get_source_code_blocks(
+                scaler_mode=mode, outlier_threshold=thr
+            )["preprocessing"],
         }
 
     def run_linkage_live(self, method: str, k: int) -> dict[str, Any]:
@@ -731,11 +755,13 @@ class WHRAnalysisEngine:
                 }
             )
 
-        # 2. Preprocessing: before/after StandardScaler + 15 outliers
+        # 2. Preprocessing: before/after StandardScaler & MinMaxScaler + outliers (2.5 & 3)
         scaler_compare = []
         for j, feat in enumerate(FEATURES):
             raw_col = self.df[feat].values
             scaled_col = self.X_scaled[:, j]
+            mm_col = self.X_minmax[:, j]
+            mm_q25, mm_q75 = np.percentile(mm_col, [25, 75])
             scaler_compare.append(
                 {
                     "feature": feat,
@@ -747,25 +773,37 @@ class WHRAnalysisEngine:
                     "scaled_std": round(float(scaled_col.std(ddof=0)), 4),
                     "scaled_min": round(float(scaled_col.min()), 3),
                     "scaled_max": round(float(scaled_col.max()), 3),
+                    "minmax_mean": round(float(mm_col.mean()), 4),
+                    "minmax_std": round(float(mm_col.std(ddof=0)), 4),
+                    "minmax_min": round(float(mm_col.min()), 3),
+                    "minmax_max": round(float(mm_col.max()), 3),
+                    "minmax_q25": round(float(mm_q25), 3),
+                    "minmax_q75": round(float(mm_q75), 3),
+                    "minmax_iqr": round(float(mm_q75 - mm_q25), 3),
                 }
             )
 
-        outliers_rows = []
-        for _, row in self.outliers_df.iterrows():
-            extremes = [
-                {"feature": f, "z": round(float(row[f]), 2)}
-                for f in FEATURES
-                if abs(float(row[f])) > 2.5
-            ]
-            outliers_rows.append(
-                {
-                    "country": row["Country name"],
-                    "region": row["Regional indicator"],
-                    "l2_norm": round(float(row["l2_norm"]), 2),
-                    "extremes": extremes,
-                    "is_indonesia": row["Country name"] == "Indonesia",
-                }
-            )
+        def _serialize_outliers(out_df: pd.DataFrame, threshold: float) -> list[dict[str, Any]]:
+            rows = []
+            for _, row in out_df.iterrows():
+                extremes = [
+                    {"feature": f, "z": round(float(row[f]), 2)}
+                    for f in FEATURES
+                    if abs(float(row[f])) > threshold
+                ]
+                rows.append(
+                    {
+                        "country": row["Country name"],
+                        "region": row["Regional indicator"],
+                        "l2_norm": round(float(row["l2_norm"]), 2),
+                        "extremes": extremes,
+                        "is_indonesia": row["Country name"] == "Indonesia",
+                    }
+                )
+            return rows
+
+        outliers_rows = _serialize_outliers(self.outliers_df, 2.5)
+        outliers_rows_3 = _serialize_outliers(self.outliers_df_3, 3.0)
 
         # 3. Evaluasi ringkas untuk k = 3 dan k = 4
         eval_rows = []
@@ -992,6 +1030,8 @@ class WHRAnalysisEngine:
                 "scaler_compare": scaler_compare,
                 "outliers": outliers_rows,
                 "n_outliers": len(outliers_rows),
+                "outliers_3": outliers_rows_3,
+                "n_outliers_3": len(outliers_rows_3),
             },
             "linkages": self.linkage_payloads,
             "evaluation": eval_rows,
